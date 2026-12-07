@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from bigmisterdeck import config
@@ -23,9 +25,14 @@ def test_apps_in_pattern(pattern, names):
     assert catalog.apps_in(pattern) == names
 
 
-def test_pattern_matches_names_literally():
-    assert catalog.pattern_of(["vlc", "Google Chrome"]) == r"vlc|Google\ Chrome"
-    assert catalog.apps_in(catalog.pattern_of(["vlc", "mpv"])) == ["vlc", "mpv"]
+@pytest.mark.parametrize("names", [["vlc", "mpv"], ["Google Chrome"], ["mpv.x", "a-b", "C++ (x)", "ação"]])
+def test_app_names_round_trip(names):
+    """Guards: persisted format: names the window writes read back as the same list and match only themselves."""
+    pattern = catalog.pattern_of(names)
+    assert catalog.apps_in(pattern) == names
+    for name in names:
+        assert re.fullmatch(pattern, name)
+    assert not re.fullmatch(pattern, "mpvXx")       # the dot in "mpv.x" is no wildcard
 
 
 def test_labels():

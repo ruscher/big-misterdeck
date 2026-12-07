@@ -5,6 +5,7 @@ shared: OBS, a DAW or ``aseqdump`` in a terminal still receive its events while
 Big MisteRdeck runs. It also needs no Python MIDI library.
 """
 
+import os
 import re
 import subprocess
 from dataclasses import dataclass
@@ -103,8 +104,9 @@ def still_subscribed(stream, port, lister=None):
     number: ``aseqdump`` keeps running but loses its subscription and never
     sees another event, so it must be checked from outside.
     """
-    lister = lister or (lambda: subprocess.run(["aconnect", "-l"], capture_output=True, text=True,
-                                               timeout=5, check=False).stdout)
+    # aconnect translates "client" and "Connected From": the parser reads the C locale's words
+    lister = lister or (lambda: subprocess.run(["aconnect", "-l"], capture_output=True, text=True, timeout=5,
+                                               check=False, env={**os.environ, "LC_ALL": "C"}).stdout)
     try:
         return subscribed(lister(), stream.pid, port)
     except (OSError, subprocess.SubprocessError):

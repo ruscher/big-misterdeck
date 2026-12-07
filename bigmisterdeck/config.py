@@ -70,7 +70,10 @@ def _merge(base, extra):
 
 def validate(cfg):
     """Raise :class:`ConfigError` with every problem; return the config with int keys."""
-    problems = []
+    problems = [f"[{section}] must be a table" for section in ("device", "behaviour", "knobs", "buttons")
+                if not isinstance(cfg.get(section, {}), dict)]
+    if problems:
+        raise ConfigError("\n".join(problems))
     knobs, buttons = {}, {}
     for section, actions, target in (("knobs", KNOB_ACTIONS, knobs), ("buttons", BUTTON_ACTIONS, buttons)):
         for key, entry in (cfg.get(section) or {}).items():

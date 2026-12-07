@@ -5,6 +5,7 @@ pane never writes the file itself. A choice that still needs a detail (an app,
 a command, an OBS scene) waits on screen until the detail is given.
 """
 
+import re
 import shlex
 
 from gi.repository import Adw, Gtk
@@ -248,8 +249,8 @@ class Editor(Gtk.Box):
         def picked(row, _param):
             if self.building or row.get_selected() >= len(choices):
                 return                    # filled by the window, or nothing selected
-            if choices[row.get_selected()] is not None:
-                self._name_given(action, key, choices[row.get_selected()])
+            if choices[row.get_selected()] is not None:      # OBS's own name, spaces and all
+                self._save({"action": action, key: choices[row.get_selected()]})
         combo.connect("notify::selected", picked)
 
         def show(names):
@@ -295,10 +296,11 @@ class Editor(Gtk.Box):
         self._save({"action": action, key: name.strip()})
 
     def _app_volume_detail(self, entry):
-        names = catalog.apps_in(entry.get("apps", ""))
+        apps = entry.get("apps", "")
+        names = catalog.apps_in(apps)
         group = self._add(Adw.PreferencesGroup(title=_("Apps this knob controls")))
-        if entry.get("apps") and names is None:
-            row = Adw.EntryRow(title=_("Name pattern"), show_apply_button=True, text=entry["apps"])
+        if apps and names is None:
+            row = Adw.EntryRow(title=_("Name pattern"), show_apply_button=True, text=apps)
             row.connect("apply", lambda r: self._save({"action": "app_volume", "apps": r.get_text()}))
             group.add(row)
         else:
@@ -330,11 +332,11 @@ class Editor(Gtk.Box):
             for name, binary, media, icon in streams:
                 row = Adw.ActionRow(title=name, subtitle=media, use_markup=False)
                 row.add_prefix(Gtk.Image(icon_name=icon or "audio-x-generic-symbolic", pixel_size=32))
-                if names is not None and any(n.lower() in f"{name} {binary}".lower() for n in names):
+                if apps and re.search(apps, f"{name} {binary} {media}", re.IGNORECASE):  # as the service matches
                     row.add_suffix(Gtk.Label(label=_("Controlled"), css_classes=["dimmed"]))
                 else:
                     add_button = Gtk.Button(label=_("Add"), valign=Gtk.Align.CENTER)
-                    add_button.connect("clicked", lambda _b, b=binary: self._set_apps([*(names or []), b]))
+                    add_button.connect("clicked", lambda _b, b=binary: self._add_app(apps, names, b))
                     row.add_suffix(add_button)
                 playing.add(row)
                 rows.append(row)
@@ -342,6 +344,12 @@ class Editor(Gtk.Box):
 
     def _set_apps(self, names):
         self._save({"action": "app_volume", "apps": catalog.pattern_of(names)})
+
+    def _add_app(self, apps, names, binary):
+        if names is None:                 # a pattern only an expert reads: kept, the app added beside it
+            self._save({"action": "app_volume", "apps": f"{apps}|{re.escape(binary)}"})
+        else:
+            self._set_apps([*names, binary])
 
     # --- foot: test, restore, what happened ---------------------------------------------
     def _foot(self, entry, knob, status):

@@ -1,6 +1,7 @@
 """MIDI input: aseqdump lines recorded from a real MisteRdeck (tests/data)."""
 
 import os
+import subprocess
 
 from bigmisterdeck import midi
 
@@ -74,3 +75,20 @@ def test_still_subscribed_when_aconnect_is_missing():
 
     assert midi.still_subscribed(Stream(), "32:0", lister=lambda: LISTING) is True
     assert midi.still_subscribed(Stream(), "32:0", lister=missing) is None
+
+
+def test_aconnect_read_untranslated(monkeypatch):
+    """Guards: argv/env: aconnect translates its listing, which the parser reads in the C locale's words."""
+    calls = []
+
+    def run(argv, **kwargs):
+        calls.append(kwargs.get("env") or {})
+        return subprocess.CompletedProcess(argv, 0, stdout=LISTING)
+
+    class Stream:
+        pid = 200
+
+    monkeypatch.setenv("LANGUAGE", "fr")
+    monkeypatch.setattr(midi.subprocess, "run", run)
+    assert midi.still_subscribed(Stream(), "32:0") is True
+    assert calls[0].get("LC_ALL") == "C"

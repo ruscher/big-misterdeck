@@ -24,7 +24,8 @@ CSS = """
 /* Themes without libadwaita's .sidebar-pane rules leave the collapsed editor see-through. */
 .editor-pane { background-color: var(--sidebar-bg-color); }
 .deck-key { min-width: 104px; min-height: 80px; padding: 8px; }
-.dial-tile { min-width: 104px; padding: 8px 4px; }
+/* room for two lines of label, as on the keys: a height that follows the label's width makes GTK warn */
+.dial-tile { min-width: 104px; min-height: 100px; padding: 8px 4px; }
 /* Four columns around the 64 px dial still fit the 360 px minimum window. */
 .narrow .deck-page { margin: 12px; }
 .narrow .deck { padding: 12px; }
@@ -220,6 +221,8 @@ class Window(Adw.ApplicationWindow):
     def _open_config(self):
         try:
             self.file.create()
+        except ChangedOutside:
+            pass                          # an editor created it meanwhile: that one opens
         except OSError as error:
             log.warning("%s", error)
             return

@@ -60,6 +60,11 @@ class ConfigFile:
         doc = tomlkit.parse(self.doc.as_string())
         table = doc.setdefault(section, tomlkit.table(is_super_table=True))
         key = str(number)
+        # "01" is button 1 to the service too, and the last spelling wins: editing "1" would change nothing
+        for other in table:
+            if other != key and other.strip().isdecimal() and int(other) == number:
+                raise config.ConfigError(f'[{section}."{other}"] is control {number} written another way: '
+                                         f'rename it to "{key}" in the file to change it here')
         current = table.get(key)
         if entry is None:
             if current is None:
@@ -90,14 +95,14 @@ class ConfigFile:
         """Write the commented example when there is no file yet, so an editor has something to open."""
         if self._mtime() is None:
             with open(config.EXAMPLE, encoding="utf-8") as handle:
-                self._write(handle.read())
+                self._write(handle.read(), expected=None)
 
     def _commit(self, doc):
         if self.changed_outside():
             raise ChangedOutside(f"{self.file} changed since it was read")
         text = doc.as_string()
         cfg = self._checked(text)
-        self._write(text)
+        self._write(text, expected=self.known_at)
         self.doc, self.cfg = doc, cfg
 
     @staticmethod
@@ -108,7 +113,8 @@ class ConfigFile:
         except tomllib.TOMLDecodeError as error:
             raise config.ConfigError(str(error)) from error
 
-    def _write(self, text):
+    def _write(self, text, expected):
+        """Replace the file with ``text`` unless its mtime is no longer ``expected`` (None: no file)."""
         target = os.path.realpath(self.file)   # a symlinked file (a dotfiles folder) stays a link
         folder = os.path.dirname(target)
         os.makedirs(folder, exist_ok=True)
@@ -121,11 +127,17 @@ class ConfigFile:
             with os.fdopen(fd, "w", encoding="utf-8") as handle:
                 handle.write(text)
             os.chmod(temp, mode)
+            # the rename keeps the temporary file's mtime: known before the file is published, an
+            # editor's write right after it still counts as a change
+            written_at = os.stat(temp).st_mtime_ns
+            # checked again at the last moment: validating and writing took time an editor could save in
+            if self._mtime() != expected:
+                raise ChangedOutside(f"{self.file} changed while it was being written")
             os.replace(temp, target)
         except BaseException:
             os.unlink(temp)
             raise
-        self.known_at = self._mtime()
+        self.known_at = written_at
 
     def set_aside(self):
         """Rename a broken file next to itself and start from the defaults; returns the copy's path."""

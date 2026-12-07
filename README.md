@@ -50,8 +50,9 @@ instalados.
 
 Para atualizar o pacote, rode `git pull` e `makepkg -si` de novo em `pkgbuild/`.
 
-Para remover: `sudo pacman -R big-misterdeck big-misterdeck-gui` (pacote) ou
-`./uninstall.sh` (a configuração fica; `--purge` apaga tudo). Se os dois estiverem instalados, vale a
+Para remover: `sudo pacman -R big-misterdeck-gui big-misterdeck` (os dois pacotes),
+`sudo pacman -R big-misterdeck` (só o serviço instalado) ou `./uninstall.sh` (a
+configuração fica; `--purge` apaga tudo). Se os dois estiverem instalados, vale a
 cópia do `install.sh`, em `~/.local`.
 
 ## Usar

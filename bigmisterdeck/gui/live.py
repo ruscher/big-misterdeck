@@ -231,6 +231,7 @@ class AppStreams:
         self.cancel = Gio.Cancellable()
         self.process = None
         self.pending = 0
+        self.asked = 0                   # listings can overlap: only the latest one is shown
         try:
             self.process = Gio.Subprocess.new(["pactl", "subscribe"], Gio.SubprocessFlags.STDOUT_PIPE
                                               | Gio.SubprocessFlags.STDERR_SILENCE)
@@ -268,10 +269,11 @@ class AppStreams:
         except GLib.Error:
             self.on_change(None)
             return GLib.SOURCE_REMOVE
-        lister.communicate_utf8_async(None, self.cancel, self._listed)
+        self.asked += 1
+        lister.communicate_utf8_async(None, self.cancel, self._listed, self.asked)
         return GLib.SOURCE_REMOVE
 
-    def _listed(self, lister, result):
+    def _listed(self, lister, result, asked):
         try:
             _, out, _ = lister.communicate_utf8_finish(result)
             items = json.loads(out) if lister.get_successful() else None
@@ -281,6 +283,8 @@ class AppStreams:
             items = None
         except ValueError:
             items = None
+        if asked != self.asked:
+            return
         if not isinstance(items, list):
             self.on_change(None)
             return

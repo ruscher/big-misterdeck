@@ -140,3 +140,12 @@ def test_symlinked_file_stays_link(tmp_path):
     file.load()
     file.set_control("buttons", 6, {"action": "mute"})
     assert link.is_symlink() and 'action = "mute"' in real.read_text(encoding="utf-8")
+
+
+def test_other_spelling_refused(tmp_path):
+    """Guards: data integrity: a save that the service would not run is refused, never reported as done."""
+    text = '[buttons."01"]\naction = "stop"\n'
+    file, path = edited(tmp_path, text)
+    with pytest.raises(config.ConfigError, match='"01"'):
+        file.set_control("buttons", 1, {"action": "mute"})
+    assert path.read_text(encoding="utf-8") == text

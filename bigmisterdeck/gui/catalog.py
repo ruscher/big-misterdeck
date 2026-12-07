@@ -100,7 +100,8 @@ LAYOUT = (
     ("buttons", BUTTON_NUMBERS, ((12, 9, 6, 3), (11, 8, 5, 2), (10, 7, 4, 1))),
 )
 
-_SIMPLE = re.compile(r"[\w.-]+")
+# A name as pattern_of writes it (re.escape escapes only non-word characters), or a plain word.
+_LITERAL = re.compile(r"(?:[\w.-]|\\\W)+")
 
 
 def action_of(entry, knob=False):
@@ -124,14 +125,14 @@ def app_entry(desktop_id):
 def apps_in(pattern):
     """The app names an app_volume pattern lists, or None when it is a pattern only an expert can read."""
     parts = [part.strip() for part in str(pattern).split("|")]
-    if parts and all(_SIMPLE.fullmatch(part) for part in parts):
-        return parts
+    if parts and all(_LITERAL.fullmatch(part) for part in parts):
+        return [re.sub(r"\\(\W)", r"\1", part) for part in parts]
     return None
 
 
 def pattern_of(names):
     """The app_volume pattern for a list of names (each matched as written, not as a pattern)."""
-    return "|".join(name if _SIMPLE.fullmatch(name) else re.escape(name) for name in names)
+    return "|".join(re.escape(name) for name in names)
 
 
 def button_label(entry, app_name=None):
@@ -158,7 +159,7 @@ def knob_label(entry):
         names = apps_in(entry["apps"])
         if not names:
             return _("Some apps")
-        first = names[0].capitalize()
+        first = names[0][:1].upper() + names[0][1:]        # "Google Chrome" stays as written
         more = len(names) - 1
         if not more:
             return first
