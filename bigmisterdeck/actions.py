@@ -57,7 +57,9 @@ class Audio:
             current = self.current_volume()
             if current is not None:
                 return self.set_volume(max(0, min(limit, current + delta)))
-            return self._ok(["pactl", "set-sink-volume", SINK, f"{delta:+d}%"])
+            if not self.wpctl:
+                log.warning("could not read the volume: step skipped so it cannot pass %s%%", limit)
+                return False
         if self.wpctl:
             return self._ok(["wpctl", "set-volume", "-l", f"{limit / 100:.2f}", "@DEFAULT_AUDIO_SINK@",
                              f"{abs(delta)}%{'+' if delta > 0 else '-'}"])
@@ -125,6 +127,15 @@ class Audio:
         return code == 0
 
 
+class Outcome(str):
+    """What a button did, for the log, and whether it worked (``ok``) for whoever asked."""
+
+    def __new__(cls, text, ok=True):
+        outcome = super().__new__(cls, text)
+        outcome.ok = ok
+        return outcome
+
+
 MEDIA = {"play_pause": "play-pause", "next": "next", "previous": "previous", "stop": "stop"}
 
 
@@ -142,33 +153,36 @@ def _spawn(argv):
 
 
 def press(button, audio, behaviour, spawn=None, obs=None):
-    """Run a button's action; returns a short description for the log."""
+    """Run a button's action; returns an :class:`Outcome`."""
     action = button.get("action", "none")
-    if action in obs_ws.BUTTONS:
+    if action in obs_ws.ACTIONS:
         target = button.get("scene") or button.get("source")
         label = f"{action} {target!r}" if target else action
         outcome = obs.press(action, button) if obs is not None else obs_ws.FAILED
         if outcome == obs_ws.UNSURE:
-            return f"{label}: OBS did not answer, look at OBS to see whether it happened"
-        return label if outcome == obs_ws.DONE else f"{label} failed"   # the OBS client has logged why
+            return Outcome(f"{label}: OBS did not answer, look at OBS to see whether it happened", ok=False)
+        if outcome == obs_ws.DONE:
+            return Outcome(label)
+        return Outcome(f"{label} failed", ok=False)   # the OBS client has logged why
+    ok = True
     if action in MEDIA:
-        audio.media(MEDIA[action])
+        ok = audio.media(MEDIA[action])
     elif action == "mute":
-        audio.toggle_mute()
+        ok = audio.toggle_mute()
     elif action == "mute_microphone":
-        audio.toggle_mute(source=True)
+        ok = audio.toggle_mute(source=True)
     elif action in ("volume_up", "volume_down"):
         step = int(behaviour.get("step", 5)) * (1 if action == "volume_up" else -1)
-        audio.step_volume(step, int(behaviour.get("max_volume", 100)))
+        ok = audio.step_volume(step, int(behaviour.get("max_volume", 100)))
     elif action == "command":
         argv = list(button["run"])
         try:
             (spawn or _spawn)(argv)
         except OSError as error:
             log.warning("command %s: %s", argv, error)
-            return f"command failed: {error}"
-        return "command " + " ".join(argv)
-    return action
+            return Outcome(f"command failed: {error}", ok=False)
+        return Outcome("command " + " ".join(argv))
+    return Outcome(action if ok else f"{action} failed", ok=ok)
 
 
 def turn(knob, percent, audio, obs=None):

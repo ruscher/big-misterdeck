@@ -1,0 +1,10 @@
+#!/bin/sh
+# Launcher: runs the window of the package installed next to it (~/.local/share or /usr/share).
+for dir in "$(dirname "$(readlink -f "$0")")" "${XDG_DATA_HOME:-$HOME/.local/share}/big-misterdeck" /usr/share/big-misterdeck; do
+    if [ -d "$dir/bigmisterdeck/gui" ]; then
+        # -P: a bigmisterdeck/ in the current directory must not stand in for the installed one
+        PYTHONPATH="$dir${PYTHONPATH:+:$PYTHONPATH}" exec python3 -P -m bigmisterdeck.gui "$@"
+    fi
+done
+echo "big-misterdeck-gui: package not found" >&2
+exit 1

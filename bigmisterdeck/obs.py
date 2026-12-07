@@ -27,22 +27,38 @@ OBS_SETTINGS = "~/.config/obs-studio/plugin_config/obs-websocket/config.json"
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 AUTH_FAILED = 4009                  # obs-websocket close code
 
-# Button actions: action -> (request type, config key, request field); no key = no argument.
+# Button actions sent as one request: action -> (request type, config key, request field); no key = no argument.
 BUTTONS = {
     "obs_scene": ("SetCurrentProgramScene", "scene", "sceneName"),
     "obs_mute": ("ToggleInputMute", "source", "inputName"),
-    "obs_record": ("ToggleRecord", None, None),
-    "obs_record_pause": ("ToggleRecordPause", None, None),
     "obs_stream": ("ToggleStream", None, None),
+    "obs_stream_start": ("StartStream", None, None),
+    "obs_stream_stop": ("StopStream", None, None),
+    "obs_record": ("ToggleRecord", None, None),
+    "obs_record_start": ("StartRecord", None, None),
+    "obs_record_stop": ("StopRecord", None, None),
+    "obs_record_pause": ("ToggleRecordPause", None, None),
     "obs_virtual_camera": ("ToggleVirtualCam", None, None),
+    "obs_replay_buffer": ("ToggleReplayBuffer", None, None),
     "obs_replay_save": ("SaveReplayBuffer", None, None),
+    "obs_studio_transition": ("TriggerStudioModeTransition", None, None),
 }
+# Button actions that read OBS first: the scene above or below the current one in
+# OBS's Scenes list (wrapping at the ends), and showing or hiding a source.
+SCENE_STEPS = {"obs_scene_up": -1, "obs_scene_down": 1}
+VISIBILITY = "obs_source_visibility"
+ACTIONS = {*BUTTONS, *SCENE_STEPS, VISIBILITY}
 
 # Requests that must never run twice: if the connection drops after one was sent,
 # OBS may already have done it, so it is reported as unsure instead of repeated
 # (a repeated ToggleStream would go live and straight off air again).
 NOT_REPEATABLE = {"ToggleRecord", "ToggleRecordPause", "ToggleStream", "ToggleVirtualCam", "ToggleInputMute",
-                  "SaveReplayBuffer"}
+                  "ToggleReplayBuffer", "SaveReplayBuffer", "TriggerStudioModeTransition"}
+# A start or stop that finds the output already there did what the press asked
+# (and makes repeating a start or stop after a lost answer harmless).
+OUTPUT_RUNNING, OUTPUT_NOT_RUNNING = 500, 501
+ALREADY = {"StartStream": OUTPUT_RUNNING, "StartRecord": OUTPUT_RUNNING,
+           "StopStream": OUTPUT_NOT_RUNNING, "StopRecord": OUTPUT_NOT_RUNNING}
 DONE, FAILED, UNSURE = "done", "failed", "unsure"
 
 # OBS's own mixer fader curve (libobs/obs-audio-controls.c, log fader), so the
@@ -93,6 +109,14 @@ def address(env=None, settings=OBS_SETTINGS):
     return "localhost", port, saved_password
 
 
+def scene_names(listing):
+    """The scene names of a GetSceneList answer, top first as OBS's Scenes list shows them."""
+    scenes = [scene for scene in listing.get("scenes") or [] if isinstance(scene, dict)
+              and isinstance(scene.get("sceneName"), str) and isinstance(scene.get("sceneIndex"), int)]
+    # sceneIndex counts from the bottom of OBS's Scenes list: the highest is on top
+    return [scene["sceneName"] for scene in sorted(scenes, key=lambda scene: scene["sceneIndex"], reverse=True)]
+
+
 class Closed(ConnectionError):
     def __init__(self, code, reason):
         super().__init__(f"OBS closed the connection ({code}{': ' + reason if reason else ''})")
@@ -103,8 +127,10 @@ class Client:
     """One lazy, self-healing connection to OBS; every method answers False/None instead of raising."""
 
     def __init__(self, where=None, connect=socket.create_connection, clock=time.monotonic,
-                 retry=3.0, timeout=1.0):
+                 retry=3.0, timeout=1.0, report=True):
+        """``report``: log why OBS cannot be reached (False where a window already says so)."""
         self.where = where
+        self.report = report
         self.connect = connect
         self.clock = clock
         self.retry = retry
@@ -129,9 +155,45 @@ class Client:
         return self.request("SetInputVolume", data) is not None
 
     def press(self, action, button):
-        """Run a button action from :data:`BUTTONS`: DONE, FAILED or UNSURE (OBS did not answer)."""
+        """Run a button action from :data:`ACTIONS`: DONE, FAILED or UNSURE (OBS did not answer)."""
+        if action in SCENE_STEPS:
+            return self._step_scene(SCENE_STEPS[action])
+        if action == VISIBILITY:
+            return self._toggle_visibility(button["source"])
         kind, key, field = BUTTONS[action]
         return self._call(kind, {field: button[key]} if key else None, deliberate=True)[0]
+
+    def _step_scene(self, step):
+        outcome, listing = self._call("GetSceneList", None, deliberate=True)
+        if outcome != DONE:
+            return outcome
+        names = scene_names(listing)
+        if not names:
+            log.warning("OBS has no scenes to switch to")
+            return FAILED
+        current = listing.get("currentProgramSceneName")
+        here = names.index(current) if current in names else 0
+        return self._call("SetCurrentProgramScene", {"sceneName": names[(here + step) % len(names)]},
+                          deliberate=True)[0]
+
+    def _toggle_visibility(self, source):
+        """Show or hide ``source`` in the scene on air; the final request sets a fixed state, so it may repeat."""
+        outcome, program = self._call("GetCurrentProgramScene", None, deliberate=True)
+        if outcome != DONE:
+            return outcome
+        scene = program.get("sceneName") or program.get("currentProgramSceneName")
+        outcome, found = self._call("GetSceneItemId", {"sceneName": scene, "sourceName": source}, deliberate=True)
+        if outcome != DONE:
+            return outcome
+        item = {"sceneName": scene, "sceneItemId": found.get("sceneItemId")}
+        outcome, state = self._call("GetSceneItemEnabled", item, deliberate=True)
+        if outcome != DONE:
+            return outcome
+        if not isinstance(state.get("sceneItemEnabled"), bool):
+            log.warning("OBS did not say whether %r is shown", source)
+            return FAILED
+        return self._call("SetSceneItemEnabled", {**item, "sceneItemEnabled": not state["sceneItemEnabled"]},
+                          deliberate=True)[0]
 
     def request(self, kind, data=None):
         """Send one request; its responseData ({} when empty), or None when it failed."""
@@ -161,7 +223,11 @@ class Client:
         else:
             return FAILED, None
         status = answer.get("requestStatus", {})
-        name = (data or {}).get("inputName") or (data or {}).get("sceneName")
+        if not status.get("result") and ALREADY.get(kind) == status.get("code"):
+            log.info("OBS %s: %s", kind, status.get("comment") or "already so")
+            return DONE, {}
+        data = data or {}
+        name = data.get("inputName") or data.get("sourceName") or data.get("sceneName")
         problem = (kind, name, status.get("comment") or status.get("code"))
         if not status.get("result"):
             if deliberate or problem not in self._warned:    # a knob turn repeats it ~25 times a second
@@ -244,8 +310,11 @@ class Client:
                 pass
         self._sock, self._buf = None, b""
         self._next_try = self.clock() + self.retry
-        if why and not self._down_reported:     # once per outage, not once per knob step
-            log.warning("%s; trying again every %gs", why, self.retry)
+        if why and self.report and not self._down_reported:     # once per outage, not once per knob step
+            if self.retry:
+                log.warning("%s; trying again every %gs", why, self.retry)
+            else:
+                log.warning("%s", why)
             self._down_reported = True
 
     def _handshake(self, host, port, password):

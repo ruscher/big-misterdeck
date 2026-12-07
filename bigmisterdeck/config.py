@@ -10,14 +10,14 @@ import os
 import re
 import tomllib
 
-from .obs import BUTTONS as OBS_BUTTONS
+from .obs import ACTIONS as OBS_ACTIONS
 
 KNOB_ACTIONS = {"volume", "microphone", "app_volume", "obs_volume", "none"}
 BUTTON_ACTIONS = {"play_pause", "next", "previous", "stop", "mute", "mute_microphone", "volume_up",
-                  "volume_down", "command", "none", *OBS_BUTTONS}
+                  "volume_down", "command", "none", *OBS_ACTIONS}
 # OBS actions and the setting each one needs: the name of a source or scene in OBS
 NAMED = {"obs_volume": ("source", "audio source"), "obs_mute": ("source", "audio source"),
-         "obs_scene": ("scene", "scene")}
+         "obs_scene": ("scene", "scene"), "obs_source_visibility": ("source", "source")}
 
 DEFAULTS = {
     "device": {"match": "MisteRdeck|Arduino Leonardo|Arduino Micro|Pro Micro"},
@@ -41,6 +41,9 @@ DEFAULTS = {
         "invert": False,        # knobs wired backwards
     },
 }
+
+
+EXAMPLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.example.toml")
 
 
 class ConfigError(ValueError):
@@ -76,6 +79,9 @@ def validate(cfg):
             except (TypeError, ValueError):
                 problems.append(f"[{section}] \"{key}\": the key must be a MIDI number")
                 continue
+            if not 0 <= number <= 127:
+                problems.append(f"[{section}] \"{key}\": MIDI numbers are 0-127")
+                continue
             if not isinstance(entry, dict) or entry.get("action") not in actions:
                 problems.append(f"[{section}.\"{key}\"] action must be one of: {', '.join(sorted(actions))}")
                 continue
@@ -96,16 +102,21 @@ def validate(cfg):
                 problems.append(f"[{section}.\"{key}\"] command needs run = [\"program\", \"arg\", ...]")
             target[number] = dict(entry)
     behaviour = cfg.get("behaviour") or {}
-    if not 1 <= int(behaviour.get("max_volume", 100)) <= 150:
-        problems.append("[behaviour] max_volume must be 1-150")
-    if not 1 <= int(behaviour.get("rate_hz", 25)) <= 100:
-        problems.append("[behaviour] rate_hz must be 1-100")
-    if not 1 <= int(behaviour.get("step", 5)) <= 50:
-        problems.append("[behaviour] step must be 1-50")
-    try:
-        re.compile(cfg["device"]["match"])
-    except (KeyError, TypeError, re.error) as error:
-        problems.append(f"[device] match is not a valid pattern: {error}")
+    for key, top in (("max_volume", 150), ("rate_hz", 100), ("step", 50)):
+        value = behaviour.get(key, DEFAULTS["behaviour"][key])
+        # bool is an int in Python, and true = 1 is no volume anyone meant
+        if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= top:
+            problems.append(f"[behaviour] {key} must be a whole number 1-{top}")
+    if not isinstance(behaviour.get("invert", False), bool):
+        problems.append("[behaviour] invert must be true or false")
+    match = (cfg.get("device") or {}).get("match")
+    if not isinstance(match, str):
+        problems.append("[device] match must be text (a pattern)")
+    else:
+        try:
+            re.compile(match)
+        except re.error as error:
+            problems.append(f"[device] match is not a valid pattern: {error}")
     if problems:
         raise ConfigError("\n".join(problems))
     out = dict(cfg)

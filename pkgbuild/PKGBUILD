@@ -1,9 +1,10 @@
 # Maintainer: Rafael Ruscher <rruscher@gmail.com>
-# shellcheck shell=bash disable=SC2034,SC2154
+# shellcheck shell=bash disable=SC2034,SC2154,SC2164
 
-pkgname=big-misterdeck
+pkgbase=big-misterdeck
+pkgname=(big-misterdeck big-misterdeck-gui)
 # Must match bigmisterdeck/__init__.py: check() refuses a package that disagrees.
-pkgver=0.3.0
+pkgver=0.4.0
 pkgrel=1
 pkgdesc="MisteRdeck (Pro Micro MIDI stream deck) as volume knobs, media buttons and OBS Studio controls"
 arch=('any')
@@ -18,26 +19,30 @@ depends=(
 	'libpulse'
 	'systemd'
 )
-makedepends=('git')
-checkdepends=('python-pytest')
+makedepends=('git' 'gettext')
+checkdepends=('python-pytest' 'python-tomlkit' 'appstream' 'desktop-file-utils')
 optdepends=(
 	'playerctl: media buttons (play/pause, previous, next, stop)'
 	'obs-studio: knobs on OBS source volumes, buttons for scenes, recording, streaming (OBS 28+, WebSocket server on)'
 	'obs-cmd: other OBS commands from a command button (AUR)'
 	'wireplumber: wpctl, volume without pactl'
 )
-install="${pkgname}.install"
 # Built from the release tag v${pkgver}, so a package is always one fixed
 # version. A release: bump pkgver here and in bigmisterdeck/__init__.py, merge,
 # then tag that commit v<version> and push the tag. To package another copy of
 # the code (a branch, or a local checkout already tested), name it in
 # MISTERDECK_SOURCE, e.g.
 #   MISTERDECK_SOURCE="git+file://$PWD/..#branch=feat/x" makepkg
-source=("${pkgname}::${MISTERDECK_SOURCE:-git+${url}.git#tag=v${pkgver}}")
+source=("${pkgbase}::${MISTERDECK_SOURCE:-git+${url}.git#tag=v${pkgver}}")
 sha256sums=('SKIP')
 
+build() {
+	cd "${pkgbase}"
+	po/build.sh "${srcdir}/build"
+}
+
 check() {
-	cd "${pkgname}"
+	cd "${pkgbase}"
 	local version
 	version=$(python -c 'import bigmisterdeck; print(bigmisterdeck.__version__)')
 	if [ "${version}" != "${pkgver}" ]; then
@@ -45,24 +50,47 @@ check() {
 		return 1
 	fi
 	python -m pytest -q -p no:cacheprovider
+	desktop-file-validate "${srcdir}"/build/applications/*.desktop
+	appstreamcli validate --no-net "${srcdir}"/build/metainfo/*.metainfo.xml
 }
 
-package() {
-	cd "${pkgname}"
-	local appdir=/usr/share/${pkgname}
+package_big-misterdeck() {
+	install=big-misterdeck.install
+	cd "${pkgbase}"
+	local appdir=/usr/share/${pkgbase}
 
 	# The launcher finds the package in /usr/share/big-misterdeck (a copy the
 	# user installed with install.sh, in ~/.local/share, comes first).
 	install -d "${pkgdir}${appdir}"
 	cp -r --no-preserve=ownership bigmisterdeck "${pkgdir}${appdir}/"
+	rm -r "${pkgdir}${appdir}/bigmisterdeck/gui"
 	find "${pkgdir}${appdir}" -name __pycache__ -prune -exec rm -rf {} +
 	python -m compileall -q -d "${appdir}" "${pkgdir}${appdir}"
-	install -Dm755 big-misterdeck "${pkgdir}/usr/bin/${pkgname}"
+	install -Dm755 big-misterdeck "${pkgdir}/usr/bin/big-misterdeck"
 
 	# The same user service as install.sh, started from /usr/bin instead of ~/.local/bin.
 	install -d "${pkgdir}/usr/lib/systemd/user"
 	sed 's|^ExecStart=.*|ExecStart=/usr/bin/big-misterdeck|' data/big-misterdeck.service \
-		> "${pkgdir}/usr/lib/systemd/user/${pkgname}.service"
+		> "${pkgdir}/usr/lib/systemd/user/big-misterdeck.service"
 
-	install -Dm644 README.md README.en.md CHANGELOG.md -t "${pkgdir}/usr/share/doc/${pkgname}/"
+	install -Dm644 README.md README.en.md CHANGELOG.md -t "${pkgdir}/usr/share/doc/big-misterdeck/"
+}
+
+package_big-misterdeck-gui() {
+	pkgdesc="Window to set up the MisteRdeck: what each knob and button does"
+	# The window imports the service's modules: one version of both.
+	depends=("big-misterdeck=${pkgver}-${pkgrel}" 'gtk4' 'libadwaita' 'python-gobject' 'python-tomlkit')
+	optdepends=()
+	cd "${pkgbase}"
+	local appdir=/usr/share/${pkgbase} id=io.github.ruscher.bigmisterdeck
+
+	install -d "${pkgdir}${appdir}/bigmisterdeck"
+	cp -r --no-preserve=ownership bigmisterdeck/gui "${srcdir}/build/locale" "${pkgdir}${appdir}/"
+	mv "${pkgdir}${appdir}/gui" "${pkgdir}${appdir}/bigmisterdeck/"
+	find "${pkgdir}${appdir}" -name __pycache__ -prune -exec rm -rf {} +
+	python -m compileall -q -d "${appdir}" "${pkgdir}${appdir}"
+	install -Dm755 big-misterdeck-gui "${pkgdir}/usr/bin/big-misterdeck-gui"
+	install -Dm644 "${srcdir}/build/applications/${id}.desktop" -t "${pkgdir}/usr/share/applications/"
+	install -Dm644 "${srcdir}/build/metainfo/${id}.metainfo.xml" -t "${pkgdir}/usr/share/metainfo/"
+	install -Dm644 "data/${id}.svg" -t "${pkgdir}/usr/share/icons/hicolor/scalable/apps/"
 }

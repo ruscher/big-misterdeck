@@ -15,9 +15,9 @@ volume e botões de mídia no Linux**, sem Windows e sem Deej.
 | Botões 1–5 | tocar/pausar · anterior · próxima · mudo · mudo do microfone |
 | Botões 6–12 | livres: volume ±, ou qualquer comando seu |
 
-Tudo muda num arquivo de configuração, inclusive levar potenciômetros e botões para o
-**OBS Studio**: volume das fontes de áudio, troca de cena, gravar e transmitir (veja
-[OBS Studio](#obs-studio)).
+Tudo muda pela janela **Big MisteRdeck**, no menu de aplicativos, ou num arquivo de
+configuração, inclusive levar potenciômetros e botões para o **OBS Studio**: volume
+das fontes de áudio, troca de cena, gravar e transmitir (veja [OBS Studio](#obs-studio)).
 
 ## Instalar
 
@@ -30,6 +30,9 @@ makepkg -si
 systemctl --user enable --now big-misterdeck     # inicia com a sua sessão
 ```
 
+Saem dois pacotes: o serviço (`big-misterdeck`) e a janela de configuração
+(`big-misterdeck-gui`, com GTK 4 e libadwaita). O serviço funciona sem a janela.
+
 **Só para o seu usuário**, sem root e em qualquer distribuição:
 
 ```bash
@@ -40,26 +43,35 @@ cd big-misterdeck
 
 Precisa de Python 3.11+, `alsa-utils` (`aseqdump`), `pactl` (PipeWire ou
 PulseAudio) ou `wpctl`, e `playerctl` para os botões de mídia. O `install.sh`
-diz o que falta e o comando para instalar na sua distribuição.
+diz o que falta e o comando para instalar na sua distribuição. A janela entra junto
+quando GTK 4, libadwaita, PyGObject, tomlkit e o gettext estão instalados.
 
-Para remover: `sudo pacman -R big-misterdeck` (pacote) ou `./uninstall.sh` (a
-configuração fica; `--purge` apaga tudo). Se os dois estiverem instalados, vale a
+Para atualizar o pacote, rode `git pull` e `makepkg -si` de novo em `pkgbuild/`.
+
+Para remover: `sudo pacman -R big-misterdeck big-misterdeck-gui` (pacote) ou
+`./uninstall.sh` (a configuração fica; `--purge` apaga tudo). Se os dois estiverem instalados, vale a
 cópia do `install.sh`, em `~/.local`.
 
 ## Usar
 
 | Para… | Comando |
 | --- | --- |
+| escolher o que cada botão e potenciômetro faz | **Big MisteRdeck** no menu, ou `big-misterdeck-gui` |
 | conferir se está tudo certo | `big-misterdeck --check` |
 | ver o que cada botão e potenciômetro manda | `big-misterdeck --listen` |
 | criar o arquivo de configuração comentado | `big-misterdeck --write-config` |
-| aplicar a configuração depois de editar | `systemctl --user restart big-misterdeck` |
+| aplicar a configuração depois de editar o arquivo | `systemctl --user restart big-misterdeck` |
 | ver o que o serviço está fazendo | `journalctl --user -u big-misterdeck -f` |
 
 ## Configurar
 
 `~/.config/big-misterdeck/config.toml`. Só o que você escreve muda; o resto fica
 no padrão.
+
+A janela grava neste mesmo arquivo, sem apagar os seus comentários, e reinicia o
+serviço para aplicar. Ela confere a configuração antes de gravar, então um valor
+inválido nunca chega ao arquivo. Se o arquivo já tiver um erro, a janela mostra qual
+e pode recomeçar do padrão, guardando antes uma cópia (`config.toml.broken-…`).
 
 ```toml
 [knobs.18]                 # potenciômetro 3: Spotify -> VLC e mpv
@@ -112,11 +124,20 @@ scene = "Câmera"             # o nome exato da cena
 | --- | --- |
 | `obs_volume` (potenciômetro, com `source`) | volume de uma fonte de áudio |
 | `obs_scene` (com `scene`) | troca para a cena |
+| `obs_scene_up` · `obs_scene_down` | cena de cima · de baixo na lista do OBS (dá a volta nas pontas) |
+| `obs_studio_transition` | no modo estúdio, passa a prévia para o ar |
 | `obs_mute` (com `source`) | muta / desmuta uma fonte de áudio |
-| `obs_record` · `obs_record_pause` | grava / para · pausa / continua a gravação |
+| `obs_source_visibility` (com `source`) | mostra / esconde a fonte na cena que está no ar |
 | `obs_stream` | começa / para a transmissão (um toque já entra ao vivo) |
+| `obs_stream_start` · `obs_stream_stop` | só começa · só para a transmissão |
+| `obs_record` · `obs_record_pause` | grava / para · pausa / continua a gravação |
+| `obs_record_start` · `obs_record_stop` | só começa · só para a gravação |
 | `obs_virtual_camera` | liga / desliga a câmera virtual |
-| `obs_replay_save` | salva o replay buffer (que precisa estar ligado) |
+| `obs_replay_buffer` · `obs_replay_save` | liga / desliga o replay buffer · salva o replay |
+
+Na janela, as ações que usam uma cena ou fonte mostram a lista do OBS aberto (as
+cenas na mesma ordem do OBS) e um campo para escrever o nome. Com o OBS fechado só o
+campo aparece; depois de abrir o OBS, **Ler de novo** busca a lista.
 
 `big-misterdeck --check` confere a conexão e o nome de cada cena e fonte. Com o OBS
 fechado, os outros controles continuam funcionando: os potenciômetros esperam o OBS
@@ -147,6 +168,10 @@ Para algo que essas ações não cobrem, um botão `command` pode rodar o
   o valor mais recente, no máximo 25 vezes por segundo, e a posição final nunca se
   perde.
 - Se o deck for desconectado ou reiniciado, o serviço espera ele voltar e continua.
+  Depois de um reset do hub USB o deck pode voltar na mesma porta sem aviso: o
+  serviço confere a cada 3 segundos se ainda recebe os eventos e se conecta de novo.
+- A janela não tem canal próprio com o serviço: acende os controles lendo o mesmo
+  sequenciador, grava o arquivo de configuração e reinicia o serviço pelo systemd.
 
 ## Problemas
 
@@ -158,6 +183,8 @@ Para algo que essas ações não cobrem, um botão `command` pode rodar o
 - **O potenciômetro do OBS não faz nada**: `journalctl --user -u big-misterdeck`
   diz o motivo (OBS fechado, servidor WebSocket desligado, senha errada ou fonte com
   outro nome). `big-misterdeck --check` testa tudo de uma vez.
+- **A janela não lista as cenas do OBS**: o OBS está fechado ou o servidor WebSocket
+  dele está desligado. Abra o OBS e toque em **Ler de novo**, ou escreva o nome exato.
 
 ## Licença
 

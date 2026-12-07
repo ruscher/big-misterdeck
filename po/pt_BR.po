@@ -1,0 +1,747 @@
+# Brazilian Portuguese translation of Big MisteRdeck.
+# This file is distributed under the same license as the big-misterdeck package (GPL-3.0).
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: big-misterdeck\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07 11:11-0300\n"
+"PO-Revision-Date: 2026-12-07 00:48-0300\n"
+"Last-Translator: Big MisteRdeck\n"
+"Language-Team: none\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Play or pause"
+msgstr "Tocar ou pausar"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Previous track"
+msgstr "Faixa anterior"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Next track"
+msgstr "Próxima faixa"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Stop playback"
+msgstr "Parar a reprodução"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Mute sound"
+msgstr "Silenciar o som"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Mute microphone"
+msgstr "Silenciar o microfone"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Raise volume"
+msgstr "Aumentar o volume"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Lower volume"
+msgstr "Diminuir o volume"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Open an app"
+msgstr "Abrir um aplicativo"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Run a command"
+msgstr "Executar um comando"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Switch OBS scene"
+msgstr "Trocar a cena do OBS"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "OBS scene above"
+msgstr "Cena de cima no OBS"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "OBS scene below"
+msgstr "Cena de baixo no OBS"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "OBS studio mode transition"
+msgstr "Transição do modo estúdio do OBS"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Start or stop streaming in OBS"
+msgstr "Iniciar ou parar a transmissão no OBS"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Start streaming in OBS"
+msgstr "Iniciar a transmissão no OBS"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Stop streaming in OBS"
+msgstr "Encerrar a transmissão no OBS"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Start or stop recording in OBS"
+msgstr "Iniciar ou parar a gravação no OBS"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Start recording in OBS"
+msgstr "Iniciar a gravação no OBS"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Stop recording in OBS"
+msgstr "Parar a gravação no OBS"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Pause or resume OBS recording"
+msgstr "Pausar ou continuar a gravação do OBS"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Mute an OBS source"
+msgstr "Silenciar uma fonte do OBS"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Show or hide an OBS source"
+msgstr "Mostrar ou esconder uma fonte do OBS"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Turn the OBS virtual camera on or off"
+msgstr "Ligar ou desligar a câmera virtual do OBS"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Turn the OBS replay buffer on or off"
+msgstr "Ligar ou desligar o replay buffer do OBS"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Save OBS replay"
+msgstr "Salvar o replay do OBS"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Nothing"
+msgstr "Nada"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Scene above"
+msgstr "Cena de cima"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Scene below"
+msgstr "Cena de baixo"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Transition"
+msgstr "Transição"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Stream on or off"
+msgstr "Liga/desliga transmissão"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Go live"
+msgstr "Entrar ao vivo"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "End stream"
+msgstr "Encerrar transmissão"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Record on or off"
+msgstr "Liga/desliga gravação"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Start recording"
+msgstr "Iniciar gravação"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Stop recording"
+msgstr "Parar gravação"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Pause recording"
+msgstr "Pausar gravação"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Virtual camera"
+msgstr "Câmera virtual"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Replay buffer"
+msgstr "Replay buffer"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Save replay"
+msgstr "Salvar replay"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Main volume"
+msgstr "Volume geral"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Microphone"
+msgstr "Microfone"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "App volume"
+msgstr "Volume de aplicativos"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "OBS source volume"
+msgstr "Volume de uma fonte do OBS"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Start or stop the stream now?"
+msgstr "Iniciar ou parar a transmissão agora?"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Start the stream now?"
+msgstr "Iniciar a transmissão agora?"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "End the stream now?"
+msgstr "Encerrar a transmissão agora?"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Start or stop recording now?"
+msgstr "Iniciar ou parar a gravação agora?"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Start recording now?"
+msgstr "Iniciar a gravação agora?"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Stop recording now?"
+msgstr "Parar a gravação agora?"
+
+#: bigmisterdeck/gui/catalog.py
+#, python-brace-format
+msgid "Open {app}"
+msgstr "Abrir {app}"
+
+#: bigmisterdeck/gui/catalog.py
+#, python-brace-format
+msgid "Scene {scene}"
+msgstr "Cena {scene}"
+
+#: bigmisterdeck/gui/catalog.py
+#, python-brace-format
+msgid "Mute {source}"
+msgstr "Silenciar {source}"
+
+#: bigmisterdeck/gui/catalog.py
+#, python-brace-format
+msgid "Show or hide {source}"
+msgstr "Mostrar ou esconder {source}"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Free"
+msgstr "Livre"
+
+#: bigmisterdeck/gui/catalog.py
+msgid "Some apps"
+msgstr "Alguns aplicativos"
+
+#: bigmisterdeck/gui/catalog.py
+#, python-brace-format
+msgid "{app} and {n} more"
+msgid_plural "{app} and {n} more"
+msgstr[0] "{app} e mais {n}"
+msgstr[1] "{app} e mais {n}"
+
+#: bigmisterdeck/gui/deck.py
+#, python-brace-format
+msgid "Button {n}: {action}"
+msgstr "Botão {n}: {action}"
+
+#: bigmisterdeck/gui/deck.py
+#, python-brace-format
+msgid "Knob {n}: {action}"
+msgstr "Potenciômetro {n}: {action}"
+
+#: bigmisterdeck/gui/deck.py
+#, python-brace-format
+msgid "Knob {n}: {action}, {percent}%"
+msgstr "Potenciômetro {n}: {action}, {percent}%"
+
+#: bigmisterdeck/gui/deck.py
+msgid "Deck controls"
+msgstr "Controles do deck"
+
+#: bigmisterdeck/gui/editor.py
+#, python-brace-format
+msgid "Knob {n}"
+msgstr "Potenciômetro {n}"
+
+#: bigmisterdeck/gui/editor.py
+#, python-brace-format
+msgid "Button {n}"
+msgstr "Botão {n}"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Turn it to see where it is"
+msgstr "Gire para ver onde ele está"
+
+#: bigmisterdeck/gui/editor.py
+#, python-brace-format
+msgid "Now at {percent}%"
+msgstr "Agora em {percent}%"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Action"
+msgstr "Ação"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Choose what this button does."
+msgstr "Escolha o que este botão faz."
+
+#: bigmisterdeck/gui/editor.py
+msgid "App"
+msgstr "Aplicativo"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Change the app…"
+msgstr "Trocar o aplicativo…"
+
+#: bigmisterdeck/gui/editor.py
+msgid "None chosen"
+msgstr "Nenhum escolhido"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Choose the app…"
+msgstr "Escolher o aplicativo…"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Command"
+msgstr "Comando"
+
+#: bigmisterdeck/gui/editor.py
+msgid ""
+"Runs without a shell. Separate the arguments with spaces; quote one that "
+"holds spaces."
+msgstr ""
+"Executa sem shell. Separe os argumentos com espaços; ponha entre aspas o que "
+"tiver espaços."
+
+#: bigmisterdeck/gui/editor.py
+msgid "Program and arguments"
+msgstr "Programa e argumentos"
+
+#: bigmisterdeck/gui/editor.py
+msgid "A quote is not closed."
+msgstr "Faltam fechar aspas."
+
+#: bigmisterdeck/gui/editor.py
+msgid "Write the program to run."
+msgstr "Escreva o programa a executar."
+
+#: bigmisterdeck/gui/editor.py
+msgid "Scene"
+msgstr "Cena"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Scene name"
+msgstr "Nome da cena"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Audio source"
+msgstr "Fonte de áudio"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Audio source name"
+msgstr "Nome da fonte de áudio"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Source"
+msgstr "Fonte"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Source name"
+msgstr "Nome da fonte"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Shown or hidden in the scene on air when pressed."
+msgstr "Aparece ou some da cena no ar a cada toque."
+
+#: bigmisterdeck/gui/editor.py
+msgid "Read the names from OBS again"
+msgstr "Ler os nomes do OBS de novo"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Read again"
+msgstr "Ler de novo"
+
+#: bigmisterdeck/gui/editor.py
+msgid ""
+"OBS is closed or its WebSocket server is off. Open OBS and read its names "
+"again, or write the exact name."
+msgstr ""
+"O OBS está fechado ou o servidor WebSocket dele está desligado. Abra o OBS e "
+"leia os nomes de novo, ou escreva o nome exato."
+
+#: bigmisterdeck/gui/editor.py
+msgid "Choose…"
+msgstr "Escolher…"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Choose from the names in the OBS open now, or write another one."
+msgstr "Escolha entre os nomes do OBS aberto agora ou escreva outro."
+
+#: bigmisterdeck/gui/editor.py
+msgid "Asking OBS for its names…"
+msgstr "Pedindo os nomes ao OBS…"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Write the exact name."
+msgstr "Escreva o nome exato."
+
+#: bigmisterdeck/gui/editor.py
+msgid "Apps this knob controls"
+msgstr "Aplicativos que este potenciômetro controla"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Name pattern"
+msgstr "Padrão de nome"
+
+#: bigmisterdeck/gui/editor.py
+#, python-brace-format
+msgid "Stop controlling {app}"
+msgstr "Parar de controlar {app}"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Add by name"
+msgstr "Adicionar pelo nome"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Playing sound now"
+msgstr "Tocando som agora"
+
+#: bigmisterdeck/gui/editor.py
+msgid "An app shows here while it plays."
+msgstr "Um aplicativo aparece aqui enquanto toca."
+
+#: bigmisterdeck/gui/editor.py
+msgid ""
+"Cannot list the apps playing now: pactl is missing or the sound server does "
+"not answer."
+msgstr ""
+"Não foi possível listar os aplicativos tocando agora: falta o pactl ou o "
+"servidor de som não responde."
+
+#: bigmisterdeck/gui/editor.py
+msgid "Controlled"
+msgstr "Controlado"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Add"
+msgstr "Adicionar"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Test now"
+msgstr "Testar agora"
+
+#: bigmisterdeck/gui/editor.py
+#, python-brace-format
+msgid "Back to “{action}”"
+msgstr "Voltar a “{action}”"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Leave free"
+msgstr "Deixar livre"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Testing…"
+msgstr "Testando…"
+
+#: bigmisterdeck/gui/editor.py
+msgid "The test presses the button in OBS for real, just like the deck would."
+msgstr "O teste aperta o botão no OBS de verdade, como o deck faria."
+
+#: bigmisterdeck/gui/editor.py
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Press it"
+msgstr "Apertar"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Test: it worked."
+msgstr "Teste: funcionou."
+
+#: bigmisterdeck/gui/editor.py
+#, python-brace-format
+msgid "Test failed: {why}"
+msgstr "O teste falhou: {why}"
+
+#: bigmisterdeck/gui/live.py
+msgid "No systemd user session"
+msgstr "Sem sessão de usuário do systemd"
+
+#: bigmisterdeck/gui/window.py
+msgid "service running"
+msgstr "serviço em execução"
+
+#: bigmisterdeck/gui/window.py
+msgid "service starting"
+msgstr "serviço iniciando"
+
+#: bigmisterdeck/gui/window.py
+msgid "service stopping"
+msgstr "serviço parando"
+
+#: bigmisterdeck/gui/window.py
+msgid "service stopped"
+msgstr "serviço parado"
+
+#: bigmisterdeck/gui/window.py
+msgid "service not installed"
+msgstr "serviço não instalado"
+
+#: bigmisterdeck/gui/window.py
+msgid "Preferences"
+msgstr "Preferências"
+
+#: bigmisterdeck/gui/window.py
+msgid "Open the configuration file"
+msgstr "Abrir o arquivo de configuração"
+
+#: bigmisterdeck/gui/window.py
+msgid "About Big MisteRdeck"
+msgstr "Sobre o Big MisteRdeck"
+
+#: bigmisterdeck/gui/window.py
+msgid "Main menu"
+msgstr "Menu principal"
+
+#: bigmisterdeck/gui/window.py
+msgid "Start"
+msgstr "Iniciar"
+
+#: bigmisterdeck/gui/window.py
+msgid "Press a button or turn a knob on the deck to find it here."
+msgstr ""
+"Aperte um botão ou gire um potenciômetro no deck para encontrá-lo aqui."
+
+#: bigmisterdeck/gui/window.py
+msgid "Back to the deck"
+msgstr "Voltar ao deck"
+
+#: bigmisterdeck/gui/window.py
+msgid "The configuration file has an error"
+msgstr "O arquivo de configuração tem um erro"
+
+#: bigmisterdeck/gui/window.py
+msgid "Start from the defaults"
+msgstr "Recomeçar do padrão"
+
+#: bigmisterdeck/gui/window.py
+msgid "Open the file"
+msgstr "Abrir o arquivo"
+
+#: bigmisterdeck/gui/window.py
+msgid "Copy the error"
+msgstr "Copiar o erro"
+
+#: bigmisterdeck/gui/window.py
+msgid ""
+"The service does not start with this file. “Start from the defaults” keeps a "
+"copy of it first."
+msgstr ""
+"O serviço não inicia com este arquivo. “Recomeçar do padrão” guarda uma "
+"cópia dele antes."
+
+#: bigmisterdeck/gui/window.py
+#, python-brace-format
+msgid "Not saved: {why}"
+msgstr "Não salvo: {why}"
+
+#: bigmisterdeck/gui/window.py
+msgid "Saved. Restarting the service…"
+msgstr "Salvo. Reiniciando o serviço…"
+
+#: bigmisterdeck/gui/window.py
+#, python-brace-format
+msgid "Saved, but the service did not restart: {why}"
+msgstr "Salvo, mas o serviço não reiniciou: {why}"
+
+#: bigmisterdeck/gui/window.py
+msgid "Saved. The service already uses it."
+msgstr "Salvo. O serviço já está usando."
+
+#: bigmisterdeck/gui/window.py
+msgid "Saved. It applies when the service starts."
+msgstr "Salvo. Vale quando o serviço iniciar."
+
+#: bigmisterdeck/gui/window.py
+msgid "Saved."
+msgstr "Salvo."
+
+#: bigmisterdeck/gui/window.py
+msgid "Configuration error"
+msgstr "Erro na configuração"
+
+#: bigmisterdeck/gui/window.py
+msgid "Looking for the deck…"
+msgstr "Procurando o deck…"
+
+#: bigmisterdeck/gui/window.py
+msgid "Deck not found"
+msgstr "Deck não encontrado"
+
+#: bigmisterdeck/gui/window.py
+msgid "Deck connected"
+msgstr "Deck conectado"
+
+#: bigmisterdeck/gui/window.py
+msgid "The service is stopped: the deck does nothing now"
+msgstr "O serviço está parado: o deck não faz nada agora"
+
+#: bigmisterdeck/gui/window.py
+msgid "The service is not installed for this user: the deck does nothing now"
+msgstr ""
+"O serviço não está instalado para este usuário: o deck não faz nada agora"
+
+#: bigmisterdeck/gui/window.py
+msgid ""
+"Check the USB cable. The window notices when the deck is back, and you can "
+"set it up meanwhile."
+msgstr ""
+"Confira o cabo USB. A janela percebe quando o deck voltar, e você pode "
+"configurá-lo enquanto isso."
+
+#: bigmisterdeck/gui/window.py
+msgid "OBS is closed, its WebSocket server is off or the password is wrong."
+msgstr ""
+"o OBS está fechado, o servidor WebSocket dele está desligado ou a senha está "
+"errada."
+
+#: bigmisterdeck/gui/window.py
+msgid "Highest volume of the knobs (%)"
+msgstr "Volume máximo dos potenciômetros (%)"
+
+#: bigmisterdeck/gui/window.py
+msgid "Above 100% the sound may distort"
+msgstr "Acima de 100% o som pode distorcer"
+
+#: bigmisterdeck/gui/window.py
+msgid "How much each press changes the volume (%)"
+msgstr "Quanto cada toque muda o volume (%)"
+
+#: bigmisterdeck/gui/window.py
+msgid "On the raise and lower volume buttons"
+msgstr "Nos botões de aumentar e diminuir o volume"
+
+#: bigmisterdeck/gui/window.py
+msgid "Knobs work backwards"
+msgstr "Potenciômetros invertidos"
+
+#: bigmisterdeck/gui/window.py
+msgid "For when turning right lowers the sound"
+msgstr "Para quando girar à direita abaixa o som"
+
+#: bigmisterdeck/gui/window.py
+msgid "Advanced"
+msgstr "Avançado"
+
+#: bigmisterdeck/gui/window.py
+msgid "Another MIDI device and updates per second"
+msgstr "Outro dispositivo MIDI e atualizações por segundo"
+
+#: bigmisterdeck/gui/window.py
+msgid "MIDI device name (alternatives separated by |)"
+msgstr "Nome do dispositivo MIDI (alternativas separadas por |)"
+
+#: bigmisterdeck/gui/window.py
+msgid "Updates per second"
+msgstr "Atualizações por segundo"
+
+#: bigmisterdeck/gui/window.py
+msgid "For each knob; fewer use less processor"
+msgstr "Para cada potenciômetro; menos usa menos processador"
+
+#: bigmisterdeck/gui/window.py
+msgid "Not saved"
+msgstr "Não salvo"
+
+#: bigmisterdeck/gui/window.py
+msgid "Close"
+msgstr "Fechar"
+
+#: bigmisterdeck/gui/window.py
+msgid "Volume knobs, media buttons and OBS controls for the MisteRdeck."
+msgstr ""
+"Potenciômetros de volume, botões de mídia e controles do OBS para o "
+"MisteRdeck."
+
+#: bigmisterdeck/gui/window.py
+msgid "Hardware"
+msgstr "Hardware"
+
+#: bigmisterdeck/gui/window.py
+msgid "Choose the app"
+msgstr "Escolher o aplicativo"
+
+#: bigmisterdeck/gui/window.py
+msgid "Search apps"
+msgstr "Buscar aplicativos"
+
+#: data/io.github.ruscher.bigmisterdeck.desktop.in
+#: data/io.github.ruscher.bigmisterdeck.metainfo.xml.in
+msgid "Big MisteRdeck"
+msgstr "Big MisteRdeck"
+
+#: data/io.github.ruscher.bigmisterdeck.desktop.in
+#: data/io.github.ruscher.bigmisterdeck.metainfo.xml.in
+msgid "Choose what each knob and button of the MisteRdeck does"
+msgstr "Escolha o que cada potenciômetro e botão do MisteRdeck faz"
+
+#: data/io.github.ruscher.bigmisterdeck.desktop.in
+msgid "MIDI;stream deck;deck;volume;knob;OBS;"
+msgstr "MIDI;stream deck;deck;volume;potenciômetro;knob;OBS;"
+
+#: data/io.github.ruscher.bigmisterdeck.metainfo.xml.in
+msgid ""
+"Big MisteRdeck turns the MisteRdeck, a Pro Micro MIDI stream deck with 4 "
+"knobs and 12 buttons, into volume knobs, media buttons and OBS Studio "
+"controls. The window shows the deck, lights up each control you touch and "
+"lets you choose what every knob and button does."
+msgstr ""
+"O Big MisteRdeck transforma o MisteRdeck, um stream deck MIDI com Pro Micro, "
+"4 potenciômetros e 12 botões, em controles de volume, botões de mídia e "
+"controles do OBS Studio. A janela mostra o deck, acende cada controle que "
+"você toca e deixa você escolher o que cada potenciômetro e botão faz."
+
+#: data/io.github.ruscher.bigmisterdeck.metainfo.xml.in
+msgid ""
+"A background service does the work, so the deck keeps working with the "
+"window closed."
+msgstr ""
+"Um serviço em segundo plano faz o trabalho, então o deck continua "
+"funcionando com a janela fechada."
+
+#: data/io.github.ruscher.bigmisterdeck.metainfo.xml.in
+msgid ""
+"A configuration window shows the deck, lights up each control you touch and "
+"chooses what it does, with OBS scenes and sources picked from the open OBS."
+msgstr ""
+"Uma janela de configuração mostra o deck, acende cada controle que você toca "
+"e escolhe o que ele faz, com cenas e fontes escolhidas no OBS aberto."
+
+#: data/io.github.ruscher.bigmisterdeck.metainfo.xml.in
+msgid ""
+"Buttons control OBS Studio directly: scenes, mute, recording, streaming, "
+"virtual camera and replay."
+msgstr ""
+"Botões controlam o OBS Studio diretamente: cenas, mudo, gravação, "
+"transmissão, câmera virtual e replay."
+
+#: data/io.github.ruscher.bigmisterdeck.metainfo.xml.in
+msgid "Knobs can set the volume of an OBS Studio audio source."
+msgstr ""
+"Potenciômetros podem regular o volume de uma fonte de áudio do OBS Studio."
+
+#: data/io.github.ruscher.bigmisterdeck.metainfo.xml.in
+msgid "First version: volume knobs and media buttons."
+msgstr "Primeira versão: potenciômetros de volume e botões de mídia."

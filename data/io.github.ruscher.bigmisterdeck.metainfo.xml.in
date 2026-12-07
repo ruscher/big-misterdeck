@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.ruscher.bigmisterdeck</id>
+  <name>Big MisteRdeck</name>
+  <summary>Choose what each knob and button of the MisteRdeck does</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="io.github.ruscher">
+    <name translate="no">Rafael Ruscher</name>
+  </developer>
+  <description>
+    <p>
+      Big MisteRdeck turns the MisteRdeck, a Pro Micro MIDI stream deck with 4 knobs and 12 buttons,
+      into volume knobs, media buttons and OBS Studio controls. The window shows the deck, lights up
+      each control you touch and lets you choose what every knob and button does.
+    </p>
+    <p>
+      A background service does the work, so the deck keeps working with the window closed.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.ruscher.bigmisterdeck.desktop</launchable>
+  <url type="homepage">https://github.com/ruscher/big-misterdeck</url>
+  <url type="bugtracker">https://github.com/ruscher/big-misterdeck/issues</url>
+  <url type="vcs-browser">https://github.com/ruscher/big-misterdeck</url>
+  <provides>
+    <binary>big-misterdeck-gui</binary>
+  </provides>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+  <translation type="gettext">big-misterdeck</translation>
+  <releases>
+    <release version="0.4.0" date="2026-12-07">
+      <description>
+        <p>A configuration window shows the deck, lights up each control you touch and chooses what it does, with OBS scenes and sources picked from the open OBS.</p>
+      </description>
+    </release>
+    <release version="0.3.0" date="2026-11-26">
+      <description>
+        <p>Buttons control OBS Studio directly: scenes, mute, recording, streaming, virtual camera and replay.</p>
+      </description>
+    </release>
+    <release version="0.2.0" date="2026-11-26">
+      <description>
+        <p>Knobs can set the volume of an OBS Studio audio source.</p>
+      </description>
+    </release>
+    <release version="0.1.0" date="2026-11-26">
+      <description>
+        <p>First version: volume knobs and media buttons.</p>
+      </description>
+    </release>
+  </releases>
+</component>

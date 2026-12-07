@@ -1,0 +1,9 @@
+bigmisterdeck/gui/catalog.py
+bigmisterdeck/gui/configfile.py
+bigmisterdeck/gui/deck.py
+bigmisterdeck/gui/editor.py
+bigmisterdeck/gui/live.py
+bigmisterdeck/gui/__main__.py
+bigmisterdeck/gui/window.py
+data/io.github.ruscher.bigmisterdeck.desktop.in
+data/io.github.ruscher.bigmisterdeck.metainfo.xml.in
