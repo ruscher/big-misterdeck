@@ -42,3 +42,35 @@ def test_port_discovery():
     assert midi.parse_ports(listing)[-1] == ("36:0", "Arduino Leonardo Arduino Leonardo MIDI 1")
     assert midi.find_port("MisteRdeck|arduino leonardo", lister=lambda: listing) == "36:0"
     assert midi.find_port("MisteRdeck", lister=lambda: listing) is None
+
+
+LISTING = """client 0: 'System' [type=kernel]
+    0 'Timer           '
+\tConnecting To: 143:0
+client 32: 'Arduino Leonardo' [type=kernel,card=4]
+    0 'Arduino Leonardo MIDI 1'
+\tConnecting To: 129:0
+client 128: 'aseqdump' [type=user,pid=100]
+    0 'aseqdump        '
+client 129: 'aseqdump' [type=user,pid=200]
+    0 'aseqdump        '
+\tConnected From: 14:0[real:0], 32:0
+"""
+
+
+def test_subscription_of_one_aseqdump_process():
+    assert midi.subscribed(LISTING, 200, "32:0") is True
+    # after a USB reset the deck came back as 32:0, but this aseqdump lost its subscription
+    assert midi.subscribed(LISTING, 100, "32:0") is False
+    assert midi.subscribed(LISTING, 300, "32:0") is None        # not listed: unknown, not lost
+
+
+def test_still_subscribed_when_aconnect_is_missing():
+    class Stream:
+        pid = 200
+
+    def missing():
+        raise FileNotFoundError("aconnect")
+
+    assert midi.still_subscribed(Stream(), "32:0", lister=lambda: LISTING) is True
+    assert midi.still_subscribed(Stream(), "32:0", lister=missing) is None
