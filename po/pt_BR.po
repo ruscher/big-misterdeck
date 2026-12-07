@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-misterdeck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:11-0300\n"
+"POT-Creation-Date: 2026-12-07 11:31-0300\n"
 "PO-Revision-Date: 2026-12-07 00:48-0300\n"
 "Last-Translator: Big MisteRdeck\n"
 "Language-Team: none\n"
@@ -270,6 +270,34 @@ msgid "Deck controls"
 msgstr "Controles do deck"
 
 #: bigmisterdeck/gui/editor.py
+msgid "Scene"
+msgstr "Cena"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Scene name"
+msgstr "Nome da cena"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Audio source"
+msgstr "Fonte de áudio"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Audio source name"
+msgstr "Nome da fonte de áudio"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Source"
+msgstr "Fonte"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Source name"
+msgstr "Nome da fonte"
+
+#: bigmisterdeck/gui/editor.py
+msgid "Shown or hidden in the scene on air when pressed."
+msgstr "Aparece ou some da cena no ar a cada toque."
+
+#: bigmisterdeck/gui/editor.py
 #, python-brace-format
 msgid "Knob {n}"
 msgstr "Potenciômetro {n}"
@@ -335,34 +363,6 @@ msgstr "Faltam fechar aspas."
 #: bigmisterdeck/gui/editor.py
 msgid "Write the program to run."
 msgstr "Escreva o programa a executar."
-
-#: bigmisterdeck/gui/editor.py
-msgid "Scene"
-msgstr "Cena"
-
-#: bigmisterdeck/gui/editor.py
-msgid "Scene name"
-msgstr "Nome da cena"
-
-#: bigmisterdeck/gui/editor.py
-msgid "Audio source"
-msgstr "Fonte de áudio"
-
-#: bigmisterdeck/gui/editor.py
-msgid "Audio source name"
-msgstr "Nome da fonte de áudio"
-
-#: bigmisterdeck/gui/editor.py
-msgid "Source"
-msgstr "Fonte"
-
-#: bigmisterdeck/gui/editor.py
-msgid "Source name"
-msgstr "Nome da fonte"
-
-#: bigmisterdeck/gui/editor.py
-msgid "Shown or hidden in the scene on air when pressed."
-msgstr "Aparece ou some da cena no ar a cada toque."
 
 #: bigmisterdeck/gui/editor.py
 msgid "Read the names from OBS again"
@@ -479,6 +479,14 @@ msgstr "O teste falhou: {why}"
 msgid "No systemd user session"
 msgstr "Sem sessão de usuário do systemd"
 
+#: bigmisterdeck/gui/__main__.py
+msgid ""
+"big-misterdeck-gui sets up your own deck and service: run it as your user, "
+"not as root."
+msgstr ""
+"big-misterdeck-gui configura o seu deck e o seu serviço: rode como o seu "
+"usuário, não como root."
+
 #: bigmisterdeck/gui/window.py
 msgid "service running"
 msgstr "serviço em execução"
@@ -553,6 +561,14 @@ msgstr ""
 "cópia dele antes."
 
 #: bigmisterdeck/gui/window.py
+msgid ""
+"Not saved: the file changed outside the window. It was read again, choose "
+"once more."
+msgstr ""
+"Não salvo: o arquivo mudou fora da janela. Ele foi lido de novo; escolha "
+"mais uma vez."
+
+#: bigmisterdeck/gui/window.py
 #, python-brace-format
 msgid "Not saved: {why}"
 msgstr "Não salvo: {why}"
@@ -618,6 +634,15 @@ msgstr ""
 "errada."
 
 #: bigmisterdeck/gui/window.py
+#, python-brace-format
+msgid "the service answered “{message}”"
+msgstr "o serviço respondeu “{message}”"
+
+#: bigmisterdeck/gui/window.py
+msgid "the window hit an error; the details are in its log"
+msgstr "a janela encontrou um erro; os detalhes estão no log dela"
+
+#: bigmisterdeck/gui/window.py
 msgid "Highest volume of the knobs (%)"
 msgstr "Volume máximo dos potenciômetros (%)"
 
@@ -660,6 +685,18 @@ msgstr "Atualizações por segundo"
 #: bigmisterdeck/gui/window.py
 msgid "For each knob; fewer use less processor"
 msgstr "Para cada potenciômetro; menos usa menos processador"
+
+#: bigmisterdeck/gui/window.py
+msgid "Write the device name, or part of it."
+msgstr "Escreva o nome do dispositivo, ou parte dele."
+
+#: bigmisterdeck/gui/window.py
+msgid ""
+"The file changed outside the window. It was read again, change the "
+"preference once more."
+msgstr ""
+"O arquivo mudou fora da janela. Ele foi lido de novo; mude a preferência "
+"mais uma vez."
 
 #: bigmisterdeck/gui/window.py
 msgid "Not saved"

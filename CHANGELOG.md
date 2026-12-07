@@ -6,8 +6,8 @@
   libadwaita), em pacote separado: mostra o deck com os 4 potenciômetros e os 12
   botões, acende cada controle tocado, edita todas as ações (aplicativo, comando,
   OBS, volume por programa), testa um botão na hora e aplica reiniciando o serviço.
-  Grava no mesmo `config.toml` sem apagar comentários e recusa uma configuração
-  inválida antes de gravar. Em português do Brasil e em inglês.
+  Grava no mesmo `config.toml` sem apagar comentários, recusa uma configuração
+  inválida antes de gravar e nunca grava por cima de uma mudança feita num editor. Em português do Brasil e em inglês.
 - Novas ações de botão do OBS: `obs_stream_start` / `obs_stream_stop` e
   `obs_record_start` / `obs_record_stop` (só começam ou só param; com a saída já
   nesse estado, não fazem nada), `obs_scene_up` / `obs_scene_down` (cena de cima ou
@@ -15,23 +15,18 @@
   `obs_source_visibility` (`source = "..."`, mostra ou esconde a fonte na cena no
   ar) e `obs_replay_buffer` (liga ou desliga o replay buffer). `--check` confere o
   nome das fontes de `obs_source_visibility`.
-- A janela não enche mais o terminal com "OBS not reachable" quando o OBS está
-  fechado: o painel já diz isso.
 - Na janela, as ações do OBS que usam um nome (cena ou fonte) mostram ao mesmo
   tempo a lista do OBS aberto (cenas na ordem do OBS) e o campo para escrever o
   nome; "Ler de novo" busca a lista outra vez depois de abrir o OBS.
-- A janela não acrescenta mais uma linha em branco no `config.toml` a cada vez que
-  muda um botão, nem move o botão para o fim da seção.
-- Em janela estreita, tocar de novo na tecla já escolhida reabre o painel, e o
-  painel tem "Voltar ao deck" no lugar de uma segunda fileira de botões da janela.
 - `big-misterdeck` e `big-misterdeck-gui` rodam sempre o programa instalado, mesmo
   abertos numa pasta que tenha outro `bigmisterdeck/` dentro.
 - `--check` e o serviço recusam `max_volume`, `step` e `rate_hz` que não sejam
   números inteiros, `invert` que não seja `true`/`false`, `match` que não seja texto
-  e números MIDI fora de 0–127.
+  ou esteja vazio e números MIDI fora de 0–127.
 - Depois de um reset do hub USB, o deck às vezes volta na mesma porta sem o serviço
   perceber, e os controles param de responder. O serviço confere a assinatura MIDI a
-  cada 3 segundos e se conecta de novo quando ela some.
+  cada 3 segundos e se conecta de novo quando ela some. A janela se conecta de novo
+  a cada mudança nos dispositivos de som.
 - Sem `wpctl`, um botão de volume que não consegue ler o volume atual não passa mais
   do limite de `max_volume`.
 

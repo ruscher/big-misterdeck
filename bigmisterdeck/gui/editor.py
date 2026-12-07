@@ -11,15 +11,17 @@ from gi.repository import Adw, Gtk
 
 from .. import config, obs
 from . import catalog
-from .catalog import _
+from .catalog import N_, _
 from .live import AppStreams, in_worker
 
-# What an OBS detail fills and the lists its names come from (a scene can be a source in another scene).
-OBS_LISTS = {
-    "obs_scene": ("scene", ("GetSceneList",)),
-    "obs_mute": ("source", ("GetInputList",)),
-    "obs_source_visibility": ("source", ("GetInputList", "GetSceneList")),
-    "obs_volume": ("source", ("GetInputList",)),
+# The OBS lists an action's names come from (a scene can be a source in another scene), the list's
+# title, the field's title and a note; the setting it fills is config.NAMED's.
+OBS_DETAILS = {
+    "obs_scene": (("GetSceneList",), N_("Scene"), N_("Scene name"), None),
+    "obs_mute": (("GetInputList",), N_("Audio source"), N_("Audio source name"), None),
+    "obs_source_visibility": (("GetInputList", "GetSceneList"), N_("Source"), N_("Source name"),
+                              N_("Shown or hidden in the scene on air when pressed.")),
+    "obs_volume": (("GetInputList",), N_("Audio source"), N_("Audio source name"), None),
 }
 
 
@@ -29,7 +31,7 @@ def obs_names(action):
     client = obs.Client(retry=0, report=False)      # the pane says when OBS is closed
     names = []
     try:
-        for request in OBS_LISTS[action][1]:
+        for request in OBS_DETAILS[action][0]:
             answer = client.request(request)
             if answer is None:
                 return None
@@ -89,11 +91,15 @@ class Editor(Gtk.Box):
         self.section, self.number, self.pending = section, number, None
         self.rebuild()
 
-    def rebuild(self, status=None):
-        spot = self._focus_spot()
+    def close(self):
+        """Stop following the apps playing sound (a pactl child) when the window closes."""
         if self.streams is not None:
             self.streams.close()
             self.streams = None
+
+    def rebuild(self, status=None):
+        spot = self._focus_spot()
+        self.close()
         for group in self.groups:
             self.page.remove(group)
         self.groups = []
@@ -105,9 +111,14 @@ class Editor(Gtk.Box):
         action = catalog.action_of(entry, knob=knob)
         self._head(knob)
         self._action_row(action, knob)
-        detail = getattr(self, f"_detail_{action}", None)
-        if detail:
-            detail(entry)
+        if action in OBS_DETAILS:
+            self._obs_detail(entry, action)
+        elif action == catalog.APP:
+            self._app_detail(entry)
+        elif action == "command":
+            self._command_detail(entry)
+        elif action == "app_volume":
+            self._app_volume_detail(entry)
         self._foot(entry, knob, status)
         self.building = False
         if spot:
@@ -170,14 +181,14 @@ class Editor(Gtk.Box):
     def _action_chosen(self, action):
         if self.building:
             return
-        if action in (catalog.APP, "command") or action in OBS_LISTS or action == "app_volume":
+        if action in (catalog.APP, "command") or action in OBS_DETAILS or action == "app_volume":
             self.pending = {"action": action}
             self.rebuild()
             return
         self._save({"action": action})
 
     # --- details per action ---------------------------------------------------------
-    def _detail_app(self, entry):
+    def _app_detail(self, entry):
         group = self._add(Adw.PreferencesGroup(title=_("App")))
         desktop_id = catalog.app_id(entry) if entry.get("run") else None
         if desktop_id:
@@ -195,7 +206,7 @@ class Editor(Gtk.Box):
     def _app_chosen(self, desktop_id):
         self._save(catalog.app_entry(desktop_id))
 
-    def _detail_command(self, entry):
+    def _command_detail(self, entry):
         group = self._add(Adw.PreferencesGroup(
             title=_("Command"),
             description=_("Runs without a shell. Separate the arguments with spaces; quote one that holds spaces.")))
@@ -213,22 +224,11 @@ class Editor(Gtk.Box):
             return self._say("dialog-warning-symbolic", _("Write the program to run."))
         self._save({"action": "command", "run": argv})
 
-    def _detail_obs_scene(self, entry):
-        self._obs_detail(entry, "obs_scene", _("Scene"), _("Scene name"))
-
-    def _detail_obs_mute(self, entry):
-        self._obs_detail(entry, "obs_mute", _("Audio source"), _("Audio source name"))
-
-    def _detail_obs_source_visibility(self, entry):
-        self._obs_detail(entry, "obs_source_visibility", _("Source"), _("Source name"),
-                         _("Shown or hidden in the scene on air when pressed."))
-
-    def _detail_obs_volume(self, entry):
-        self._obs_detail(entry, "obs_volume", _("Audio source"), _("Audio source name"))
-
-    def _obs_detail(self, entry, action, title, entry_title, note=None):
+    def _obs_detail(self, entry, action):
         """A list of the names OBS has now, read again on demand, and a field to write any name."""
-        key, lists = OBS_LISTS[action]
+        lists, title, entry_title, note = OBS_DETAILS[action]
+        title, entry_title, note = _(title), _(entry_title), note and _(note)
+        key = config.NAMED[action][0]
         current = entry.get(key)
         group = self._add(Adw.PreferencesGroup(title="OBS Studio"))
         reload = Gtk.Button(name="obs-reload", valign=Gtk.Align.CENTER, tooltip_text=_("Read the names from OBS again"),
@@ -283,7 +283,7 @@ class Editor(Gtk.Box):
             question = asked[0]
             if button is not None or lists not in self.obs_seen:
                 describe(_("Asking OBS for its names…"))
-            in_worker(lambda: obs_names(action), lambda names: listed(names, question))
+            in_worker(lambda: obs_names(action), lambda names: listed(names, question), None)
         reload.connect("clicked", ask)
         if lists in self.obs_seen:
             show(self.obs_seen[lists])
@@ -294,7 +294,7 @@ class Editor(Gtk.Box):
             return self._say("dialog-warning-symbolic", _("Write the exact name."))
         self._save({"action": action, key: name.strip()})
 
-    def _detail_app_volume(self, entry):
+    def _app_volume_detail(self, entry):
         names = catalog.apps_in(entry.get("apps", ""))
         group = self._add(Adw.PreferencesGroup(title=_("Apps this knob controls")))
         if entry.get("apps") and names is None:

@@ -367,13 +367,14 @@ def test_obs_buttons_send_their_request(button, sent):
     client = client_for(fake)
     done = actions.press(button, audio=None, behaviour={}, obs=client)
     assert fake.requests == [sent]
-    assert done == button["action"] + (f" {(button.get('scene') or button.get('source'))!r}"
+    assert done.text == button["action"] + (f" {(button.get('scene') or button.get('source'))!r}"
                                        if len(button) > 1 else "")
 
 
 def test_a_misnamed_scene_is_reported_in_the_log_line():
     client = client_for(FakeObs())
-    assert actions.press({"action": "obs_scene", "scene": "Typo"}, None, {}, obs=client) == "obs_scene 'Typo' failed"
+    done = actions.press({"action": "obs_scene", "scene": "Typo"}, None, {}, obs=client)
+    assert done.text == "obs_scene 'Typo' failed"
 
 
 def test_a_button_tries_obs_at_once_even_inside_the_knob_retry_delay():
@@ -437,7 +438,7 @@ def test_a_toggle_is_never_sent_twice_when_obs_does_not_answer(caplog):
     with caplog.at_level(logging.WARNING, "big-misterdeck"):
         done = actions.press({"action": "obs_stream"}, None, {}, obs=client)
     assert fake.requests == [("ToggleStream", {})]                  # not repeated: no live-then-off
-    assert "did not answer" in done and "may or may not have happened" in caplog.text
+    assert "did not answer" in done.text and "may or may not have happened" in caplog.text
 
 
 def test_a_volume_is_sent_again_when_obs_does_not_answer():

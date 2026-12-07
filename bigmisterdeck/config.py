@@ -112,6 +112,8 @@ def validate(cfg):
     match = (cfg.get("device") or {}).get("match")
     if not isinstance(match, str):
         problems.append("[device] match must be text (a pattern)")
+    elif not match.strip():
+        problems.append("[device] match is empty: it would pick the first MIDI port, not the deck")
     else:
         try:
             re.compile(match)
@@ -127,12 +129,16 @@ def validate(cfg):
 def load(file=None):
     """Defaults merged with the user's file (absent file = defaults)."""
     file = file or path()
-    cfg = DEFAULTS
-    if os.path.exists(file):
-        with open(file, "rb") as handle:
-            try:
-                user = tomllib.load(handle)
-            except tomllib.TOMLDecodeError as error:
-                raise ConfigError(f"{file}: {error}") from error
-        cfg = _merge(DEFAULTS, user)
-    return validate(cfg)
+    if not os.path.exists(file):
+        return validate(DEFAULTS)
+    with open(file, "rb") as handle:
+        try:
+            user = tomllib.load(handle)
+        except tomllib.TOMLDecodeError as error:
+            raise ConfigError(f"{file}: {error}") from error
+    return over_defaults(user)
+
+
+def over_defaults(user):
+    """The user's settings (a parsed config.toml) over the defaults, validated."""
+    return validate(_merge(DEFAULTS, user))

@@ -79,7 +79,8 @@ package_big-misterdeck() {
 package_big-misterdeck-gui() {
 	pkgdesc="Window to set up the MisteRdeck: what each knob and button does"
 	# The window imports the service's modules: one version of both.
-	depends=("big-misterdeck=${pkgver}-${pkgrel}" 'gtk4' 'libadwaita' 'python-gobject' 'python-tomlkit')
+	# libadwaita 1.7: Adw.WrapBox; GTK 4.16: CSS variables
+	depends=("big-misterdeck=${pkgver}-${pkgrel}" 'gtk4>=1:4.16' 'libadwaita>=1:1.7' 'python-gobject' 'python-tomlkit')
 	optdepends=()
 	cd "${pkgbase}"
 	local appdir=/usr/share/${pkgbase} id=io.github.ruscher.bigmisterdeck

@@ -98,9 +98,9 @@ def test_press_reports_outcome(tools, ok):
 def test_command_button_runs_without_a_shell():
     started = []
     out = actions.press({"action": "command", "run": ["obs", "--startstreaming"]}, None, {}, spawn=started.append)
-    assert started == [["obs", "--startstreaming"]] and out.startswith("command obs") and out.ok
+    assert started == [["obs", "--startstreaming"]] and out.text.startswith("command obs") and out.ok
 
 
 def test_missing_command_is_reported_not_raised():
     out = actions.press({"action": "command", "run": ["/nonexistent/program"]}, None, {})
-    assert out.startswith("command failed") and out.ok is False
+    assert out.text.startswith("command failed") and out.ok is False

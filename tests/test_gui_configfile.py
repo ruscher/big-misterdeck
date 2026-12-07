@@ -39,7 +39,7 @@ def test_invalid_edit_leaves_file_untouched(tmp_path):
     assert path.read_text(encoding="utf-8") == USER and 7 not in file.cfg["buttons"]
 
 
-def test_default_restored_by_removing_entry(tmp_path):
+def test_default_restored(tmp_path):
     file, path = edited(tmp_path, '[buttons.1]\naction = "stop"\n')
     file.set_control("buttons", 1, None)
     assert config.load(str(path))["buttons"][1]["action"] == "play_pause"
@@ -90,4 +90,53 @@ def test_inline_control_stays_inline(tmp_path):
     file.set_control("buttons", 1, {"action": "mute"})
     file.set_control("buttons", 1, {"action": "previous"})
     lines = path.read_text(encoding="utf-8").splitlines()
-    assert lines[:2] == ["[buttons]", '1 = {action = "previous"}'] and config.load(str(path))["buttons"][2]
+    assert lines[:2] == ["[buttons]", '1 = { action = "previous" }'] and config.load(str(path))["buttons"][2]
+
+
+def test_comments_survive_edit_and_reset(tmp_path):
+    """Guards: persisted format: the comments after a control and on its lines stay through an edit and a reset."""
+    example = pathlib.Path(config.EXAMPLE).read_text(encoding="utf-8")
+    text = example.replace('[buttons.5]\naction = "mute_microphone"\n',
+                           '[buttons.5]\naction = "mute_microphone"  # mic\n# under five\n')
+    file, path = edited(tmp_path, text)
+    file.set_control("knobs", 19, {"action": "obs_volume", "source": "Mic/Aux"})
+    file.set_control("buttons", 5, {"action": "obs_scene", "scene": "Camera"})
+    file.set_control("knobs", 19, None)
+    file.set_control("buttons", 5, None)
+    comments = [line for line in text.splitlines() if line.lstrip().startswith("#")]
+    written = path.read_text(encoding="utf-8")
+    assert [line for line in written.splitlines() if line.lstrip().startswith("#")] == comments
+    assert '"mute_microphone"  # mic' in written
+    assert config.load(str(path)) == config.load(config.EXAMPLE)
+
+
+def test_new_key_follows_last_key(tmp_path):
+    text = '[knobs.18]\naction = "app_volume"\napps = "vlc"\n# about 18\n\n[behaviour]\nstep = 5\n'
+    file, path = edited(tmp_path, text)
+    file.set_control("knobs", 18, {"action": "obs_volume", "source": "Mic"})
+    file.set_values("behaviour", {"invert": True})
+    # by hand: source takes the place apps had, invert follows step
+    assert path.read_text(encoding="utf-8") == ('[knobs.18]\naction = "obs_volume"\nsource = "Mic"\n# about 18\n\n'
+                                                '[behaviour]\nstep = 5\ninvert = true\n')
+
+
+def test_outside_change_refused(tmp_path):
+    """Guards: data loss: a save never writes over what an editor changed after the window read the file."""
+    file, path = edited(tmp_path)
+    path.write_text(USER + '\n[buttons.7]\naction = "next"\n', encoding="utf-8")
+    os.utime(path, ns=(1, 1))
+    with pytest.raises(config.ConfigError):
+        file.set_values("behaviour", {"invert": True})
+    assert "[buttons.7]" in path.read_text(encoding="utf-8")
+
+
+def test_symlinked_file_stays_link(tmp_path):
+    real = tmp_path / "dotfiles" / "config.toml"
+    real.parent.mkdir()
+    real.write_text(USER, encoding="utf-8")
+    link = tmp_path / "config.toml"
+    link.symlink_to(real)
+    file = ConfigFile(str(link))
+    file.load()
+    file.set_control("buttons", 6, {"action": "mute"})
+    assert link.is_symlink() and 'action = "mute"' in real.read_text(encoding="utf-8")

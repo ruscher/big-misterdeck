@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import threading
 import time
+from typing import NamedTuple
 
 from . import obs as obs_ws
 
@@ -127,13 +128,11 @@ class Audio:
         return code == 0
 
 
-class Outcome(str):
-    """What a button did, for the log, and whether it worked (``ok``) for whoever asked."""
+class Outcome(NamedTuple):
+    """What a button did, for the log, and whether it worked."""
 
-    def __new__(cls, text, ok=True):
-        outcome = super().__new__(cls, text)
-        outcome.ok = ok
-        return outcome
+    text: str
+    ok: bool = True
 
 
 MEDIA = {"play_pause": "play-pause", "next": "next", "previous": "previous", "stop": "stop"}

@@ -1,4 +1,5 @@
-"""What the window follows without polling: the deck's events and the user service.
+"""What the window follows without polling (the deck's events, the user service, the apps
+playing sound) and the thread its blocking work (OBS, a test press) runs on.
 
 The deck is read the way the daemon reads it, through its own ``aseqdump`` on the
 shared ALSA sequencer, so both see every event and the window never asks the
@@ -55,8 +56,10 @@ class DeckWatcher:
 
     def _settled(self):
         self.settle = 0
-        if not self.port:
-            self._find()
+        # A USB hub reset can bring the deck back on the same port while aseqdump runs on,
+        # unsubscribed: any change under /dev/snd subscribes again.
+        self._stop_stream()
+        self._find()
         return GLib.SOURCE_REMOVE
 
     def _find(self):
@@ -99,7 +102,7 @@ class DeckWatcher:
         if line is None:                # aseqdump ended: the deck was unplugged
             self._stop_stream()
             self._set_port(None)
-            self._find()
+            self._devices_changed()     # look again after a pause, not in a loop with an aseqdump that fails
             return
         event = midi.parse_event(line)
         if event:
@@ -200,11 +203,15 @@ class ServiceWatcher:
                           finished)
 
 
-
-def in_worker(work, done):
-    """Run blocking ``work()`` (OBS, a test press) off the main loop; ``done(result)`` runs back on it."""
+def in_worker(work, done, failed):
+    """Run blocking ``work()`` (OBS, a test press) off the main loop; ``done(result)`` runs back on it,
+    with ``failed`` when ``work`` raised, so the pane never waits forever."""
     def run():
-        result = work()
+        try:
+            result = work()
+        except Exception:  # noqa: BLE001 - logged with its traceback, and the pane is told
+            log.exception("window worker")
+            result = failed
 
         def deliver():
             done(result)

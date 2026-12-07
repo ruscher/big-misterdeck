@@ -1,5 +1,6 @@
 """big-misterdeck-gui: the window that sets up the deck (the service runs without it)."""
 
+import os
 import sys
 
 import gi
@@ -8,6 +9,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, Gtk  # noqa: E402
 
+from .catalog import _  # noqa: E402
 from .window import APP_ID, CSS, Window  # noqa: E402
 
 
@@ -30,6 +32,11 @@ class Application(Adw.Application):
 
 
 def main():
+    # as root it would write a config.toml and a folder the user can no longer change
+    if os.geteuid() == 0:
+        print(_("big-misterdeck-gui sets up your own deck and service: run it as your user, not as root."),
+              file=sys.stderr)
+        return 1
     return Application().run(sys.argv)
 
 

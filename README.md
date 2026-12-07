@@ -31,7 +31,8 @@ systemctl --user enable --now big-misterdeck     # inicia com a sua sessão
 ```
 
 Saem dois pacotes: o serviço (`big-misterdeck`) e a janela de configuração
-(`big-misterdeck-gui`, com GTK 4 e libadwaita). O serviço funciona sem a janela.
+(`big-misterdeck-gui`, com GTK 4.16 e libadwaita 1.7 ou mais novos). O serviço
+funciona sem a janela.
 
 **Só para o seu usuário**, sem root e em qualquer distribuição:
 
@@ -44,7 +45,8 @@ cd big-misterdeck
 Precisa de Python 3.11+, `alsa-utils` (`aseqdump`), `pactl` (PipeWire ou
 PulseAudio) ou `wpctl`, e `playerctl` para os botões de mídia. O `install.sh`
 diz o que falta e o comando para instalar na sua distribuição. A janela entra junto
-quando GTK 4, libadwaita, PyGObject, tomlkit e o gettext estão instalados.
+quando GTK 4.16, libadwaita 1.7 (ou mais novos), PyGObject, tomlkit e o gettext estão
+instalados.
 
 Para atualizar o pacote, rode `git pull` e `makepkg -si` de novo em `pkgbuild/`.
 
@@ -69,7 +71,8 @@ cópia do `install.sh`, em `~/.local`.
 no padrão.
 
 A janela grava neste mesmo arquivo, sem apagar os seus comentários, e reinicia o
-serviço para aplicar. Ela confere a configuração antes de gravar, então um valor
+serviço para aplicar. Se você mudou o arquivo num editor com a janela aberta, ela
+lê de novo em vez de gravar por cima. Ela confere a configuração antes de gravar, então um valor
 inválido nunca chega ao arquivo. Se o arquivo já tiver um erro, a janela mostra qual
 e pode recomeçar do padrão, guardando antes uma cópia (`config.toml.broken-…`).
 

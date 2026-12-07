@@ -22,8 +22,8 @@ big-misterdeck --write-config              # commented ~/.config/big-misterdeck/
 knob and button does: it lights up each control you touch, saves to the same
 configuration file keeping your comments, and restarts the service to apply it. OBS
 scenes and sources are picked from a list read from the open OBS, or typed. The
-PKGBUILD builds it as its own package, `big-misterdeck-gui` (GTK 4, libadwaita); the
-service runs without it.
+PKGBUILD builds it as its own package, `big-misterdeck-gui` (GTK 4.16 and libadwaita 1.7 or
+newer); the service runs without it.
 
 **OBS Studio** (28+, with *Tools → WebSocket Server Settings → Enable*): knobs set
 the volume of an OBS audio source, on the same scale as the mixer slider; buttons

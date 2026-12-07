@@ -33,8 +33,11 @@ install -m 644 data/big-misterdeck.service "$units/big-misterdeck.service"
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
 id=io.github.ruscher.bigmisterdeck
 gui_missing=()
-python3 -c 'import gi; gi.require_version("Gtk", "4.0"); gi.require_version("Adw", "1"); from gi.repository import Adw' \
-    2>/dev/null || gui_missing+=("GTK 4 e libadwaita para Python")
+# libadwaita 1.7 (Adw.WrapBox) and GTK 4.16 (CSS variables) are the oldest the window runs on.
+python3 -c 'import gi; gi.require_version("Gtk", "4.0"); gi.require_version("Adw", "1")
+from gi.repository import Adw, Gtk
+raise SystemExit(Adw.get_minor_version() < 7 or Gtk.get_minor_version() < 16)' \
+    2>/dev/null || gui_missing+=("GTK 4.16 e libadwaita 1.7, ou mais novos, para Python")
 python3 -c 'import tomlkit' 2>/dev/null || gui_missing+=("tomlkit")
 command -v msgfmt >/dev/null || gui_missing+=("msgfmt (gettext)")
 if [ ${#gui_missing[@]} -eq 0 ]; then

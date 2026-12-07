@@ -57,6 +57,7 @@ def test_the_shipped_example_is_valid():
     ('[behaviour]\ninvert = "yes"', "invert must be true or false"),
     ('[buttons.200]\naction = "next"', "0-127"),
     ('[device]\nmatch = 3', "match must be text"),
+    ('[device]\nmatch = " "', "match is empty"),
     ("not toml [", "config.toml"),
 ])
 def test_errors_are_explained(tmp_path, text, message):

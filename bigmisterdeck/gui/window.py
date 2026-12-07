@@ -1,15 +1,14 @@
 """The main window: the deck, its editor, and the state of the deck and the service."""
 
 import logging
-import os
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
-from .. import actions, config, midi
+from .. import __version__, actions, config, midi
 from .. import obs as obs_ws
 from . import catalog
 from .catalog import _
-from .configfile import ConfigFile
+from .configfile import ChangedOutside, ConfigFile
 from .deck import DeckView
 from .editor import Editor
 from .live import DeckWatcher, ServiceWatcher, in_worker
@@ -61,6 +60,7 @@ class Window(Adw.ApplicationWindow):
         self.service = "unknown"
         self.values = {}                      # knob number -> last position read, 0-100
         self.prefs_timer = 0
+        self.prefs_write = None               # the open Preferences' pending write, run when the timer fires
         self.app_names = {}
 
         self.title = Adw.WindowTitle(title="Big MisteRdeck")
@@ -172,6 +172,11 @@ class Window(Adw.ApplicationWindow):
     def save(self, section, number, entry):
         try:
             self.file.set_control(section, number, entry)
+        except ChangedOutside:
+            self._load()
+            self.editor.rebuild(("dialog-warning-symbolic", _("Not saved: the file changed outside the window. "
+                                                              "It was read again, choose once more.")))
+            return
         except (config.ConfigError, OSError) as error:
             self.editor.rebuild(("dialog-warning-symbolic", _("Not saved: {why}").format(why=error)))
             return
@@ -209,9 +214,11 @@ class Window(Adw.ApplicationWindow):
         Gdk.Display.get_default().get_clipboard().set(self.error or "")
 
     def _open_config(self):
-        if not os.path.exists(self.file.file):
-            with open(config.EXAMPLE, encoding="utf-8") as handle:
-                self.file._write(handle.read())
+        try:
+            self.file.create()
+        except OSError as error:
+            log.warning("%s", error)
+            return
         Gtk.FileLauncher.new(Gio.File.new_for_path(self.file.file)).launch(self, None, None)
 
     # --- the deck and the service ---------------------------------------------------
@@ -257,6 +264,7 @@ class Window(Adw.ApplicationWindow):
             deck = {False: _("Looking for the deck…"), None: _("Deck not found")}.get(self.port, _("Deck connected"))
             words = SERVICE_WORDS.get(self.service)
             self.title.set_subtitle(f"{deck} · {_(words)}" if words else deck)
+        self.lookup_action("preferences").set_enabled(not self.error)
         self.alert.set_visible(self.port is None)
         self.deck.set_opacity(0.55 if self.port is None else 1.0)
         if self.service in ("inactive", "failed"):
@@ -318,8 +326,9 @@ class Window(Adw.ApplicationWindow):
             finally:
                 client.close()
                 log.removeHandler(messages)
-            return outcome.ok, messages.last or str(outcome)
-        in_worker(press, done)
+            # the service speaks English in its log: its words are quoted, never passed off as the window's
+            return outcome.ok, _("the service answered “{message}”").format(message=messages.last or outcome.text)
+        in_worker(press, done, (False, _("the window hit an error; the details are in its log")))
 
     # --- preferences ----------------------------------------------------------------
     def _preferences(self, *_args):
@@ -361,15 +370,32 @@ class Window(Adw.ApplicationWindow):
             self._save_values(dialog, "behaviour", {"max_volume": int(top.get_value()), "step": int(step.get_value()),
                                                     "invert": invert.get_active(), "rate_hz": int(rate.get_value())})
             return GLib.SOURCE_REMOVE
+        self.prefs_write = write
         for row in (top, step, rate):
             row.connect("notify::value", changed)
         invert.connect("notify::active", changed)
-        match.connect("apply", lambda r: self._save_values(dialog, "device", {"match": r.get_text()}))
+        match.connect("apply", self._match_applied, dialog)
+        dialog.connect("closed", lambda _d: self._flush_preferences())
         dialog.present(self)
+
+    def _match_applied(self, row, dialog):
+        if not row.get_text().strip():
+            return self._prefs_error(dialog, _("Write the device name, or part of it."))
+        self._save_values(dialog, "device", {"match": row.get_text()})
+
+    def _flush_preferences(self):
+        """A change still waiting for its timer is written now: closing must not drop it."""
+        if self.prefs_timer:
+            GLib.source_remove(self.prefs_timer)
+            self.prefs_write()
 
     def _save_values(self, dialog, section, values):
         try:
             self.file.set_values(section, values)
+        except ChangedOutside:
+            self._load()
+            return self._prefs_error(dialog, _("The file changed outside the window. It was read again, "
+                                               "change the preference once more."))
         except (config.ConfigError, OSError) as error:
             return self._prefs_error(dialog, str(error))
         self.cfg = self.file.cfg
@@ -382,7 +408,6 @@ class Window(Adw.ApplicationWindow):
         alert.present(dialog)
 
     def _about(self, *_args):
-        from .. import __version__
         about = Adw.AboutDialog(application_name="Big MisteRdeck", application_icon=APP_ID, version=__version__,
                                 developer_name="Rafael Ruscher", license_type=Gtk.License.GPL_3_0,
                                 website="https://github.com/ruscher/big-misterdeck",
@@ -392,8 +417,9 @@ class Window(Adw.ApplicationWindow):
         about.present(self)
 
     def _closing(self, *_args):
+        self._flush_preferences()
         self.watcher.close()
-        self.editor.rebuild()           # stops the app sound follower
+        self.editor.close()
         self.monitor.cancel()
         return False
 

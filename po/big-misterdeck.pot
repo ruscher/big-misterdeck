@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-misterdeck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:11-0300\n"
+"POT-Creation-Date: 2026-12-07 11:34-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -273,6 +273,34 @@ msgid "Deck controls"
 msgstr ""
 
 #: bigmisterdeck/gui/editor.py
+msgid "Scene"
+msgstr ""
+
+#: bigmisterdeck/gui/editor.py
+msgid "Scene name"
+msgstr ""
+
+#: bigmisterdeck/gui/editor.py
+msgid "Audio source"
+msgstr ""
+
+#: bigmisterdeck/gui/editor.py
+msgid "Audio source name"
+msgstr ""
+
+#: bigmisterdeck/gui/editor.py
+msgid "Source"
+msgstr ""
+
+#: bigmisterdeck/gui/editor.py
+msgid "Source name"
+msgstr ""
+
+#: bigmisterdeck/gui/editor.py
+msgid "Shown or hidden in the scene on air when pressed."
+msgstr ""
+
+#: bigmisterdeck/gui/editor.py
 #, python-brace-format
 msgid "Knob {n}"
 msgstr ""
@@ -335,34 +363,6 @@ msgstr ""
 
 #: bigmisterdeck/gui/editor.py
 msgid "Write the program to run."
-msgstr ""
-
-#: bigmisterdeck/gui/editor.py
-msgid "Scene"
-msgstr ""
-
-#: bigmisterdeck/gui/editor.py
-msgid "Scene name"
-msgstr ""
-
-#: bigmisterdeck/gui/editor.py
-msgid "Audio source"
-msgstr ""
-
-#: bigmisterdeck/gui/editor.py
-msgid "Audio source name"
-msgstr ""
-
-#: bigmisterdeck/gui/editor.py
-msgid "Source"
-msgstr ""
-
-#: bigmisterdeck/gui/editor.py
-msgid "Source name"
-msgstr ""
-
-#: bigmisterdeck/gui/editor.py
-msgid "Shown or hidden in the scene on air when pressed."
 msgstr ""
 
 #: bigmisterdeck/gui/editor.py
@@ -476,6 +476,12 @@ msgstr ""
 msgid "No systemd user session"
 msgstr ""
 
+#: bigmisterdeck/gui/__main__.py
+msgid ""
+"big-misterdeck-gui sets up your own deck and service: run it as your user, "
+"not as root."
+msgstr ""
+
 #: bigmisterdeck/gui/window.py
 msgid "service running"
 msgstr ""
@@ -547,6 +553,12 @@ msgid ""
 msgstr ""
 
 #: bigmisterdeck/gui/window.py
+msgid ""
+"Not saved: the file changed outside the window. It was read again, choose "
+"once more."
+msgstr ""
+
+#: bigmisterdeck/gui/window.py
 #, python-brace-format
 msgid "Not saved: {why}"
 msgstr ""
@@ -607,6 +619,15 @@ msgid "OBS is closed, its WebSocket server is off or the password is wrong."
 msgstr ""
 
 #: bigmisterdeck/gui/window.py
+#, python-brace-format
+msgid "the service answered “{message}”"
+msgstr ""
+
+#: bigmisterdeck/gui/window.py
+msgid "the window hit an error; the details are in its log"
+msgstr ""
+
+#: bigmisterdeck/gui/window.py
 msgid "Highest volume of the knobs (%)"
 msgstr ""
 
@@ -648,6 +669,16 @@ msgstr ""
 
 #: bigmisterdeck/gui/window.py
 msgid "For each knob; fewer use less processor"
+msgstr ""
+
+#: bigmisterdeck/gui/window.py
+msgid "Write the device name, or part of it."
+msgstr ""
+
+#: bigmisterdeck/gui/window.py
+msgid ""
+"The file changed outside the window. It was read again, change the "
+"preference once more."
 msgstr ""
 
 #: bigmisterdeck/gui/window.py

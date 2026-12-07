@@ -43,7 +43,7 @@ class Deck:
             button = self.cfg["buttons"].get(event.number)
             if button:
                 done = actions.press(button, self.audio, self.cfg["behaviour"], obs=self.obs)
-                log.info("button %s: %s", event.number, done)
+                log.info("button %s: %s", event.number, done.text)
         elif event.kind == midi.CONTROL and event.number in self.cfg["knobs"]:
             # an OBS fader has its own scale: the knob's whole travel is the slider's whole travel
             top = 100 if self.cfg["knobs"][event.number]["action"] == "obs_volume" else self.max_volume
