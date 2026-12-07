@@ -361,7 +361,8 @@ class Editor(Gtk.Box):
         else:
             restore = Gtk.Button(label=_("Leave free"))
         restore.set_name("restore")
-        restore.set_sensitive(bool(self.pending) or (current or None) != default)
+        free = {"action": "none"}             # written by "Leave free"; the same as no entry at all
+        restore.set_sensitive(bool(self.pending) or (current or free) != (default or free))
         restore.connect("clicked", lambda _b: self._save(None))
         buttons.append(restore)
         box.append(buttons)

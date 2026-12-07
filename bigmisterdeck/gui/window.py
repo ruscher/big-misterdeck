@@ -187,8 +187,12 @@ class Window(Adw.ApplicationWindow):
     def _apply(self, report):
         if self.service in ("active", "reloading", "activating"):
             report("content-loading-symbolic", _("Saved. Restarting the service…"))
+            # held so a save flushed as the window closes still reaches systemd before the app quits
+            app = self.get_application()
+            app.hold()
 
             def done(error):
+                app.release()
                 if error:
                     report("dialog-warning-symbolic", _("Saved, but the service did not restart: {why}").format(
                         why=error))
@@ -326,8 +330,8 @@ class Window(Adw.ApplicationWindow):
             finally:
                 client.close()
                 log.removeHandler(messages)
-            # the service speaks English in its log: its words are quoted, never passed off as the window's
-            return outcome.ok, _("the service answered “{message}”").format(message=messages.last or outcome.text)
+            # the actions log in English: their words are quoted, never passed off as the window's
+            return outcome.ok, _("the action reported “{message}”").format(message=messages.last or outcome.text)
         in_worker(press, done, (False, _("the window hit an error; the details are in its log")))
 
     # --- preferences ----------------------------------------------------------------
@@ -360,20 +364,27 @@ class Window(Adw.ApplicationWindow):
         page.add(group)
         dialog.add(page)
 
-        def changed(*_args):
+        # Only the settings changed here are written: the rows may be older than an edit made in an editor.
+        reads = {"max_volume": lambda: int(top.get_value()), "step": lambda: int(step.get_value()),
+                 "rate_hz": lambda: int(rate.get_value()), "invert": invert.get_active}
+        touched = set()
+
+        def changed(_row, _param, key):
+            touched.add(key)
             if self.prefs_timer:
                 GLib.source_remove(self.prefs_timer)
             self.prefs_timer = GLib.timeout_add(PREFS_DELAY_MS, write)
 
         def write():
             self.prefs_timer = 0
-            self._save_values(dialog, "behaviour", {"max_volume": int(top.get_value()), "step": int(step.get_value()),
-                                                    "invert": invert.get_active(), "rate_hz": int(rate.get_value())})
+            values = {key: reads[key]() for key in touched}
+            touched.clear()
+            self._save_values(dialog, "behaviour", values)
             return GLib.SOURCE_REMOVE
         self.prefs_write = write
-        for row in (top, step, rate):
-            row.connect("notify::value", changed)
-        invert.connect("notify::active", changed)
+        for row, key in ((top, "max_volume"), (step, "step"), (rate, "rate_hz")):
+            row.connect("notify::value", changed, key)
+        invert.connect("notify::active", changed, "invert")
         match.connect("apply", self._match_applied, dialog)
         dialog.connect("closed", lambda _d: self._flush_preferences())
         dialog.present(self)
@@ -403,9 +414,11 @@ class Window(Adw.ApplicationWindow):
         self._apply(lambda *_: None)
 
     def _prefs_error(self, dialog, why):
+        log.warning("preferences not saved: %s", why)
         alert = Adw.AlertDialog(heading=_("Not saved"), body=why)
         alert.add_response("close", _("Close"))
-        alert.present(dialog)
+        # a write flushed as the dialog closes has only the window left to show it on
+        alert.present(dialog if dialog.get_root() else self)
 
     def _about(self, *_args):
         about = Adw.AboutDialog(application_name="Big MisteRdeck", application_icon=APP_ID, version=__version__,

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-misterdeck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:31-0300\n"
+"POT-Creation-Date: 2026-12-07 11:38-0300\n"
 "PO-Revision-Date: 2026-12-07 00:48-0300\n"
 "Last-Translator: Big MisteRdeck\n"
 "Language-Team: none\n"
@@ -635,8 +635,8 @@ msgstr ""
 
 #: bigmisterdeck/gui/window.py
 #, python-brace-format
-msgid "the service answered “{message}”"
-msgstr "o serviço respondeu “{message}”"
+msgid "the action reported “{message}”"
+msgstr "a ação respondeu “{message}”"
 
 #: bigmisterdeck/gui/window.py
 msgid "the window hit an error; the details are in its log"
