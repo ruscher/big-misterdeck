@@ -10,8 +10,6 @@ import threading
 
 from . import __version__, actions, config, daemon, midi, obs
 
-EXAMPLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.example.toml")
-
 
 def cmd_listen(cfg, stop):
     """Print every button and knob event (to learn the numbers your deck sends)."""
@@ -68,6 +66,7 @@ def check_obs(cfg, client=None):
         return True
     sources = sorted({entry["source"] for entry in controls if entry["action"] in ("obs_volume", "obs_mute")})
     scenes = sorted({entry["scene"] for entry in controls if entry["action"] == "obs_scene"})
+    shown = sorted({entry["source"] for entry in controls if entry["action"] == obs.VISIBILITY})
     client = client or obs.Client(retry=0)
     try:
         host, port, _ = client.endpoint()
@@ -93,6 +92,16 @@ def check_obs(cfg, client=None):
             missing = "" if found else " not found (see the names in OBS's Scenes list)"
             print(f"{'OK ' if found else '!! '} obs scene  {scene!r}{missing}")
             ok &= found
+    if shown:
+        # a scene can be a source inside another scene, so both lists count
+        inputs = (client.request("GetInputList") or {}).get("inputs", [])
+        scene_list = (client.request("GetSceneList") or {}).get("scenes", [])
+        existing = {item.get("inputName") for item in inputs} | {item.get("sceneName") for item in scene_list}
+        for source in shown:
+            found = source in existing
+            missing = "" if found else " not found (see the names in OBS's Sources list)"
+            print(f"{'OK ' if found else '!! '} obs shown  {source!r}{missing}")
+            ok &= found
     client.close()
     return ok
 
@@ -116,7 +125,7 @@ def main(argv=None):
             print(f"{target} already exists; not overwritten", file=sys.stderr)
             return 1
         os.makedirs(os.path.dirname(target), exist_ok=True)
-        shutil.copyfile(EXAMPLE, target)
+        shutil.copyfile(config.EXAMPLE, target)
         print(target)
         return 0
     try:

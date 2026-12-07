@@ -100,3 +100,44 @@ def test_run_waits_for_the_deck_and_reconnects():
                       retry=0.01) == 0
     assert opened == ["36:0", "36:0"]                         # unplugged and plugged back
     assert audio.calls == [("media", "play-pause")] * 2
+
+
+def test_a_silent_stream_that_lost_its_subscription_is_reopened():
+    """USB reset: aseqdump stays alive but unsubscribed; the service must resubscribe."""
+    audio, stop = FakeAudio(), threading.Event()
+    opened, streams = [], []
+
+    def find(pattern):
+        if len(opened) == 2:
+            stop.set()
+            return None
+        return "36:0"
+
+    def open_stream(port):
+        opened.append(port)
+        stream = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"],
+                                  stdout=subprocess.PIPE, bufsize=0)
+        streams.append(stream)
+        return stream
+
+    checks = []
+
+    def alive(stream, port):
+        checks.append((stream, port))
+        return False
+
+    daemon_thread = threading.Thread(target=daemon.run, args=(config.load("/nonexistent"), audio, stop),
+                                     kwargs={"find": find, "open_stream": open_stream, "retry": 0.01,
+                                             "alive": alive})
+    original = daemon.follow
+    daemon.follow = lambda *a, **kw: original(*a, check_every=0.05, **kw)
+    try:
+        daemon_thread.start()
+        daemon_thread.join(timeout=5)
+    finally:
+        daemon.follow = original
+        stop.set()
+    assert not daemon_thread.is_alive()
+    assert opened == ["36:0", "36:0"]
+    assert all(s.poll() is not None for s in streams)           # no aseqdump left behind
+    assert checks[0] == (streams[0], "36:0")

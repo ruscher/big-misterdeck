@@ -10,14 +10,14 @@ import os
 import re
 import tomllib
 
-from .obs import BUTTONS as OBS_BUTTONS
+from .obs import ACTIONS as OBS_ACTIONS
 
 KNOB_ACTIONS = {"volume", "microphone", "app_volume", "obs_volume", "none"}
 BUTTON_ACTIONS = {"play_pause", "next", "previous", "stop", "mute", "mute_microphone", "volume_up",
-                  "volume_down", "command", "none", *OBS_BUTTONS}
+                  "volume_down", "command", "none", *OBS_ACTIONS}
 # OBS actions and the setting each one needs: the name of a source or scene in OBS
 NAMED = {"obs_volume": ("source", "audio source"), "obs_mute": ("source", "audio source"),
-         "obs_scene": ("scene", "scene")}
+         "obs_scene": ("scene", "scene"), "obs_source_visibility": ("source", "source")}
 
 DEFAULTS = {
     "device": {"match": "MisteRdeck|Arduino Leonardo|Arduino Micro|Pro Micro"},
@@ -41,6 +41,9 @@ DEFAULTS = {
         "invert": False,        # knobs wired backwards
     },
 }
+
+
+EXAMPLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.example.toml")
 
 
 class ConfigError(ValueError):
@@ -67,7 +70,10 @@ def _merge(base, extra):
 
 def validate(cfg):
     """Raise :class:`ConfigError` with every problem; return the config with int keys."""
-    problems = []
+    problems = [f"[{section}] must be a table" for section in ("device", "behaviour", "knobs", "buttons")
+                if not isinstance(cfg.get(section, {}), dict)]
+    if problems:
+        raise ConfigError("\n".join(problems))
     knobs, buttons = {}, {}
     for section, actions, target in (("knobs", KNOB_ACTIONS, knobs), ("buttons", BUTTON_ACTIONS, buttons)):
         for key, entry in (cfg.get(section) or {}).items():
@@ -75,6 +81,9 @@ def validate(cfg):
                 number = int(key)
             except (TypeError, ValueError):
                 problems.append(f"[{section}] \"{key}\": the key must be a MIDI number")
+                continue
+            if not 0 <= number <= 127:
+                problems.append(f"[{section}] \"{key}\": MIDI numbers are 0-127")
                 continue
             if not isinstance(entry, dict) or entry.get("action") not in actions:
                 problems.append(f"[{section}.\"{key}\"] action must be one of: {', '.join(sorted(actions))}")
@@ -96,16 +105,23 @@ def validate(cfg):
                 problems.append(f"[{section}.\"{key}\"] command needs run = [\"program\", \"arg\", ...]")
             target[number] = dict(entry)
     behaviour = cfg.get("behaviour") or {}
-    if not 1 <= int(behaviour.get("max_volume", 100)) <= 150:
-        problems.append("[behaviour] max_volume must be 1-150")
-    if not 1 <= int(behaviour.get("rate_hz", 25)) <= 100:
-        problems.append("[behaviour] rate_hz must be 1-100")
-    if not 1 <= int(behaviour.get("step", 5)) <= 50:
-        problems.append("[behaviour] step must be 1-50")
-    try:
-        re.compile(cfg["device"]["match"])
-    except (KeyError, TypeError, re.error) as error:
-        problems.append(f"[device] match is not a valid pattern: {error}")
+    for key, top in (("max_volume", 150), ("rate_hz", 100), ("step", 50)):
+        value = behaviour.get(key, DEFAULTS["behaviour"][key])
+        # bool is an int in Python, and true = 1 is no volume anyone meant
+        if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= top:
+            problems.append(f"[behaviour] {key} must be a whole number 1-{top}")
+    if not isinstance(behaviour.get("invert", False), bool):
+        problems.append("[behaviour] invert must be true or false")
+    match = (cfg.get("device") or {}).get("match")
+    if not isinstance(match, str):
+        problems.append("[device] match must be text (a pattern)")
+    elif not match.strip():
+        problems.append("[device] match is empty: it would pick the first MIDI port, not the deck")
+    else:
+        try:
+            re.compile(match)
+        except re.error as error:
+            problems.append(f"[device] match is not a valid pattern: {error}")
     if problems:
         raise ConfigError("\n".join(problems))
     out = dict(cfg)
@@ -116,12 +132,16 @@ def validate(cfg):
 def load(file=None):
     """Defaults merged with the user's file (absent file = defaults)."""
     file = file or path()
-    cfg = DEFAULTS
-    if os.path.exists(file):
-        with open(file, "rb") as handle:
-            try:
-                user = tomllib.load(handle)
-            except tomllib.TOMLDecodeError as error:
-                raise ConfigError(f"{file}: {error}") from error
-        cfg = _merge(DEFAULTS, user)
-    return validate(cfg)
+    if not os.path.exists(file):
+        return validate(DEFAULTS)
+    with open(file, "rb") as handle:
+        try:
+            user = tomllib.load(handle)
+        except tomllib.TOMLDecodeError as error:
+            raise ConfigError(f"{file}: {error}") from error
+    return over_defaults(user)
+
+
+def over_defaults(user):
+    """The user's settings (a parsed config.toml) over the defaults, validated."""
+    return validate(_merge(DEFAULTS, user))

@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   pytest:
     runs-on: ubuntu-latest
@@ -13,15 +16,25 @@ jobs:
         python: ["3.11", "3.12", "3.14"]
     name: pytest (Python ${{ matrix.python }})
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - run: pip install pytest ruff
+      - run: pip install pytest ruff tomlkit
       - name: Lint
         if: matrix.python == '3.12'
         run: ruff check .
       - name: Shell scripts
         if: matrix.python == '3.12'
-        run: shellcheck install.sh uninstall.sh big-misterdeck
+        run: shellcheck install.sh uninstall.sh big-misterdeck big-misterdeck-gui po/*.sh
+      - name: Translations and desktop metadata
+        if: matrix.python == '3.12'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends gettext desktop-file-utils appstream
+          po/build.sh "$RUNNER_TEMP/build"
+          desktop-file-validate "$RUNNER_TEMP"/build/applications/*.desktop
+          appstreamcli validate --no-net "$RUNNER_TEMP"/build/metainfo/*.metainfo.xml
       - run: python -m pytest -q

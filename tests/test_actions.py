@@ -80,12 +80,27 @@ def test_volume_buttons_respect_the_ceiling():
     assert run.calls[-1] == ["pactl", "set-sink-volume", "@DEFAULT_SINK@", "100%"]
 
 
+def test_volume_step_unread_volume_keeps_ceiling():
+    """Guards: regression: pactl has no ceiling, so a relative step it cannot read past is not sent."""
+    run = Runner(volume="")
+    assert actions.press({"action": "volume_up"}, audio(run, tools=("pactl",)), {"step": 5}).ok is False
+    assert [c for c in run.calls if "set-sink-volume" in c] == []
+    run = Runner(volume="")
+    actions.press({"action": "volume_up"}, audio(run), {"step": 5, "max_volume": 100})
+    assert run.calls[-1] == ["wpctl", "set-volume", "-l", "1.00", "@DEFAULT_AUDIO_SINK@", "5%+"]
+
+
+@pytest.mark.parametrize("tools, ok", [(("pactl", "playerctl"), True), (("pactl",), False)])
+def test_press_reports_outcome(tools, ok):
+    assert actions.press({"action": "play_pause"}, audio(Runner(), tools=tools), {}).ok is ok
+
+
 def test_command_button_runs_without_a_shell():
     started = []
     out = actions.press({"action": "command", "run": ["obs", "--startstreaming"]}, None, {}, spawn=started.append)
-    assert started == [["obs", "--startstreaming"]] and out.startswith("command obs")
+    assert started == [["obs", "--startstreaming"]] and out.text.startswith("command obs") and out.ok
 
 
 def test_missing_command_is_reported_not_raised():
     out = actions.press({"action": "command", "run": ["/nonexistent/program"]}, None, {})
-    assert out.startswith("command failed")
+    assert out.text.startswith("command failed") and out.ok is False

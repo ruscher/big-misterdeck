@@ -15,13 +15,20 @@ from bigmisterdeck import actions, cli, config, daemon, midi, obs
 
 
 # --- a fake OBS ----------------------------------------------------------------------------
+OUTPUTS = {"StartStream": ("stream", True), "StopStream": ("stream", False),
+           "StartRecord": ("record", True), "StopRecord": ("record", False)}
+
+
 class FakeObs:
     def __init__(self, password="s3cret", sources=("Mic Principal",), scenes=("Camera", "Screen"), ping=False,
-                 hang_up=0):
+                 hang_up=0, program="Camera", shown=None, live=()):
         self.password = password
         self.hang_up = hang_up          # this many requests are received and then the line goes dead
         self.sources = set(sources)
-        self.scenes = list(scenes)
+        self.scenes = list(scenes)      # as OBS's Scenes list shows them, top first
+        self.program = program
+        self.shown = dict(shown or {"Webcam": True})    # sources in the program scene: visible or not
+        self.live = set(live)           # outputs running: "stream", "record"
         self.ping = ping
         self.requests = []
         self.identified = threading.Event()
@@ -93,15 +100,10 @@ class FakeObs:
                     return                       # OBS got it, then crashed before answering
                 if self.ping:
                     self.send(sock, b"hi", opcode=0x9)
-                data, answer = d["requestData"], {}
-                if d["requestType"] == "GetSceneList":
-                    found, answer = True, {"scenes": [{"sceneName": name} for name in self.scenes]}
-                elif "sceneName" in data:
-                    found = data["sceneName"] in self.scenes
-                else:
-                    found = data.get("inputName", "Mic Principal") in self.sources
+                code, answer = self.answer(d["requestType"], d["requestData"])
+                found = code == 100
                 reply = {"requestType": d["requestType"], "requestId": d["requestId"],
-                         "requestStatus": {"result": found, "code": 100 if found else 600,
+                         "requestStatus": {"result": found, "code": code,
                                            **({} if found else {"comment": "No source"})}}
                 if answer:
                     reply["responseData"] = answer
@@ -110,6 +112,42 @@ class FakeObs:
             pass
         finally:
             sock.close()
+
+    def answer(self, kind, data):
+        """(status code, responseData) the way obs-websocket 5 answers."""
+        if kind in OUTPUTS:
+            output, starting = OUTPUTS[kind]
+            if (output in self.live) == starting:
+                return (obs.OUTPUT_RUNNING if starting else obs.OUTPUT_NOT_RUNNING), {}
+            (self.live.add if starting else self.live.discard)(output)
+            return 100, {}
+        if kind == "GetSceneList":
+            # obs-websocket lists the bottom scene first and numbers them from the bottom
+            count = len(self.scenes)
+            listed = [{"sceneName": name, "sceneIndex": count - 1 - i} for i, name in enumerate(self.scenes)]
+            return 100, {"currentProgramSceneName": self.program, "scenes": listed[::-1]}
+        if kind == "GetInputList":
+            return 100, {"inputs": [{"inputName": name} for name in sorted(self.sources)]}
+        if kind == "GetCurrentProgramScene":
+            return 100, {"sceneName": self.program, "currentProgramSceneName": self.program}
+        if kind == "GetSceneItemId":
+            names = list(self.shown)
+            if data["sceneName"] != self.program or data["sourceName"] not in names:
+                return 600, {}
+            return 100, {"sceneItemId": names.index(data["sourceName"]) + 1}
+        if kind in ("GetSceneItemEnabled", "SetSceneItemEnabled"):
+            name = list(self.shown)[data["sceneItemId"] - 1]
+            if kind == "SetSceneItemEnabled":
+                self.shown[name] = data["sceneItemEnabled"]
+            return 100, {"sceneItemEnabled": self.shown[name]}
+        if kind == "SetCurrentProgramScene":
+            if data["sceneName"] not in self.scenes:
+                return 600, {}
+            self.program = data["sceneName"]
+            return 100, {}
+        if "sceneName" in data:
+            return (100 if data["sceneName"] in self.scenes else 600), {}
+        return (100 if data.get("inputName", "Mic Principal") in self.sources else 600), {}
 
     def drop_all(self):
         for end in self.server_ends:
@@ -317,19 +355,26 @@ def test_check_reports_obs_and_missing_sources(tmp_path, capsys):
     ({"action": "obs_stream"}, ("ToggleStream", {})),
     ({"action": "obs_virtual_camera"}, ("ToggleVirtualCam", {})),
     ({"action": "obs_replay_save"}, ("SaveReplayBuffer", {})),
+    ({"action": "obs_stream_start"}, ("StartStream", {})),
+    ({"action": "obs_stream_stop"}, ("StopStream", {})),
+    ({"action": "obs_record_start"}, ("StartRecord", {})),
+    ({"action": "obs_record_stop"}, ("StopRecord", {})),
+    ({"action": "obs_replay_buffer"}, ("ToggleReplayBuffer", {})),
+    ({"action": "obs_studio_transition"}, ("TriggerStudioModeTransition", {})),
 ])
 def test_obs_buttons_send_their_request(button, sent):
     fake = FakeObs()
     client = client_for(fake)
     done = actions.press(button, audio=None, behaviour={}, obs=client)
     assert fake.requests == [sent]
-    assert done == button["action"] + (f" {(button.get('scene') or button.get('source'))!r}"
+    assert done.text == button["action"] + (f" {(button.get('scene') or button.get('source'))!r}"
                                        if len(button) > 1 else "")
 
 
 def test_a_misnamed_scene_is_reported_in_the_log_line():
     client = client_for(FakeObs())
-    assert actions.press({"action": "obs_scene", "scene": "Typo"}, None, {}, obs=client) == "obs_scene 'Typo' failed"
+    done = actions.press({"action": "obs_scene", "scene": "Typo"}, None, {}, obs=client)
+    assert done.text == "obs_scene 'Typo' failed"
 
 
 def test_a_button_tries_obs_at_once_even_inside_the_knob_retry_delay():
@@ -393,7 +438,7 @@ def test_a_toggle_is_never_sent_twice_when_obs_does_not_answer(caplog):
     with caplog.at_level(logging.WARNING, "big-misterdeck"):
         done = actions.press({"action": "obs_stream"}, None, {}, obs=client)
     assert fake.requests == [("ToggleStream", {})]                  # not repeated: no live-then-off
-    assert "did not answer" in done and "may or may not have happened" in caplog.text
+    assert "did not answer" in done.text and "may or may not have happened" in caplog.text
 
 
 def test_a_volume_is_sent_again_when_obs_does_not_answer():
@@ -419,3 +464,79 @@ def test_every_failed_press_says_why(caplog):
         for _ in range(3):
             assert client.press("obs_scene", {"action": "obs_scene", "scene": "Typo"}) == obs.FAILED
     assert len([r for r in caplog.records if "Typo" in r.getMessage()]) == 3
+
+
+@pytest.mark.parametrize("action, live", [("obs_stream_start", {"stream"}), ("obs_stream_stop", set()),
+                                          ("obs_record_start", {"record"}), ("obs_record_stop", set())])
+def test_start_and_stop_are_done_when_the_output_already_is_so(action, live):
+    fake = FakeObs(live=live)
+    assert client_for(fake).press(action, {"action": action}) == obs.DONE
+    assert fake.live == live
+
+
+def test_a_start_is_sent_again_when_obs_does_not_answer():
+    fake = FakeObs(hang_up=1)
+    assert client_for(fake).press("obs_stream_start", {"action": "obs_stream_start"}) == obs.DONE
+    assert [kind for kind, _ in fake.requests] == ["StartStream", "StartStream"]
+    assert fake.live == {"stream"}
+
+
+@pytest.mark.parametrize("program, action, after", [
+    ("Camera", "obs_scene_down", "Screen"),
+    ("Screen", "obs_scene_down", "Chat"),
+    ("Chat", "obs_scene_down", "Camera"),       # past the bottom: back to the top
+    ("Screen", "obs_scene_up", "Camera"),
+    ("Camera", "obs_scene_up", "Chat"),          # past the top: round to the bottom
+])
+def test_scene_up_and_down_follow_the_obs_scenes_list(program, action, after):
+    fake = FakeObs(scenes=("Camera", "Screen", "Chat"), program=program)
+    assert client_for(fake).press(action, {"action": action}) == obs.DONE
+    assert fake.program == after
+
+
+def test_visibility_shows_and_hides_a_source_in_the_scene_on_air(caplog):
+    fake = FakeObs(shown={"Webcam": True, "Chat box": False})
+    client = client_for(fake)
+    button = {"action": "obs_source_visibility", "source": "Webcam"}
+    assert client.press("obs_source_visibility", button) == obs.DONE
+    assert fake.shown == {"Webcam": False, "Chat box": False}
+    assert client.press("obs_source_visibility", button) == obs.DONE
+    assert fake.shown["Webcam"] is True
+    with caplog.at_level(logging.WARNING, "big-misterdeck"):
+        assert client.press("obs_source_visibility", {**button, "source": "Elsewhere"}) == obs.FAILED
+    assert "Elsewhere" in caplog.text
+
+
+def test_new_obs_buttons_load_and_visibility_needs_a_source(tmp_path):
+    file = tmp_path / "config.toml"
+    file.write_text('[buttons.6]\naction = "obs_scene_up"\n[buttons.7]\naction = "obs_stream_start"\n'
+                    '[buttons.8]\naction = "obs_source_visibility"\n')
+    with pytest.raises(config.ConfigError) as error:
+        config.load(str(file))
+    assert "obs_source_visibility needs source" in str(error.value)
+    file.write_text('[buttons.6]\naction = "obs_scene_up"\n[buttons.8]\naction = "obs_source_visibility"\n'
+                    'source = "Webcam"\n')
+    assert config.load(str(file))["buttons"][8] == {"action": "obs_source_visibility", "source": "Webcam"}
+
+
+def test_check_reports_sources_to_show_or_hide(capsys):
+    cfg = config.validate(config._merge(config.DEFAULTS, {"buttons": {
+        "8": {"action": "obs_source_visibility", "source": "Mic Principal"},
+        "9": {"action": "obs_source_visibility", "source": "Typo"},
+    }}))
+    assert not cli.check_obs(cfg, client_for(FakeObs()))
+    out = capsys.readouterr().out
+    assert "OK  obs shown  'Mic Principal'" in out and "!!  obs shown  'Typo' not found" in out
+
+
+def test_an_unreachable_obs_is_reported_once_and_only_when_asked(caplog):
+    def refused(where, timeout):
+        raise ConnectionRefusedError(111, "Connection refused")
+
+    with caplog.at_level(logging.WARNING, "big-misterdeck"):
+        quiet = obs.Client(where=("localhost", 4455, None), connect=refused, retry=0, report=False)
+        assert quiet.request("GetSceneList") is None
+        assert caplog.text == ""
+        loud = obs.Client(where=("localhost", 4455, None), connect=refused, retry=0)
+        assert loud.request("GetSceneList") is None
+    assert "not reachable" in caplog.text and "trying again" not in caplog.text

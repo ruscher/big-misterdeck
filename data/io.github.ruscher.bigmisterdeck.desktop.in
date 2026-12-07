@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Big MisteRdeck
+Comment=Choose what each knob and button of the MisteRdeck does
+Keywords=MIDI;stream deck;deck;volume;knob;OBS;
+Exec=big-misterdeck-gui
+Icon=io.github.ruscher.bigmisterdeck
+Terminal=false
+Categories=AudioVideo;Audio;Mixer;
+StartupNotify=true
+SingleMainWindow=true

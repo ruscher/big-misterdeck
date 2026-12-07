@@ -4,8 +4,12 @@
   value, at most ``rate_hz`` times per second, and never the same percent twice.
 * Unplugging the deck (or a reset) ends the event stream; the service waits for
   the port to come back and resubscribes, without restarting.
+* A USB hub reset can bring the deck back under the same port before
+  ``aseqdump`` notices: it keeps running, unsubscribed and silent. The
+  subscription is checked every few seconds and renewed when it is gone.
 """
 
+import functools
 import logging
 import os
 import select
@@ -39,7 +43,7 @@ class Deck:
             button = self.cfg["buttons"].get(event.number)
             if button:
                 done = actions.press(button, self.audio, self.cfg["behaviour"], obs=self.obs)
-                log.info("button %s: %s", event.number, done)
+                log.info("button %s: %s", event.number, done.text)
         elif event.kind == midi.CONTROL and event.number in self.cfg["knobs"]:
             # an OBS fader has its own scale: the knob's whole travel is the slider's whole travel
             top = 100 if self.cfg["knobs"][event.number]["action"] == "obs_volume" else self.max_volume
@@ -65,8 +69,11 @@ class Deck:
         return wait
 
 
-def follow(stream, deck, stop):
+def follow(stream, deck, stop, alive=None, check_every=3.0, clock=time.monotonic):
     """Feed ``stream`` (aseqdump) lines to ``deck`` until it ends or ``stop`` is set.
+
+    ``alive()`` is called every ``check_every`` seconds; False (the stream lost
+    its subscription) ends the stream too, None (unknown) does not.
 
     Reads the raw descriptor (os.read) and splits lines itself: a buffered
     readline() after select() would leave lines that arrived together in the
@@ -74,7 +81,13 @@ def follow(stream, deck, stop):
     """
     fd = stream.stdout.fileno()
     pending = b""
+    next_check = clock() + check_every
     while not stop.is_set():
+        if alive is not None and clock() >= next_check:
+            next_check = clock() + check_every
+            if alive() is False:
+                log.warning("deck stopped sending events (MIDI subscription lost); reconnecting")
+                break
         timeout = deck.flush()
         ready, _, _ = select.select([fd], [], [], 0.25 if timeout is None else min(0.25, timeout))
         if not ready:
@@ -94,20 +107,20 @@ def follow(stream, deck, stop):
 
 
 def run(cfg=None, audio=None, stop=None, find=midi.find_port, open_stream=midi.open_stream, retry=2.0,
-        obs=None):
+        obs=None, alive=midi.still_subscribed):
     cfg = cfg or config.load()
     audio = audio or actions.Audio()
     stop = stop or threading.Event()
     obs = obs or obs_ws.Client()        # connects only when a knob first needs OBS
     deck = Deck(cfg, audio, obs=obs)
     try:
-        _serve(cfg, deck, stop, find, open_stream, retry)
+        _serve(cfg, deck, stop, find, open_stream, retry, alive)
     finally:
         obs.close()
     return 0
 
 
-def _serve(cfg, deck, stop, find, open_stream, retry):
+def _serve(cfg, deck, stop, find, open_stream, retry, alive):
     waiting_logged = False
     while not stop.is_set():
         port = find(cfg["device"]["match"])
@@ -121,7 +134,8 @@ def _serve(cfg, deck, stop, find, open_stream, retry):
         log.info("deck connected on MIDI port %s", port)
         stream = open_stream(port)
         try:
-            follow(stream, deck, stop)
+            check = functools.partial(alive, stream, port) if alive else None
+            follow(stream, deck, stop, alive=check)
         finally:
             stream.terminate()
             try:

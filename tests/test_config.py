@@ -52,7 +52,15 @@ def test_the_shipped_example_is_valid():
     ('[knobs.18]\naction = "app_volume"\napps = "("', "valid pattern"),
     ('[buttons.6]\naction = "command"\nrun = "rm -rf /"', "run = ["),
     ('[behaviour]\nmax_volume = 400', "max_volume"),
+    ('[behaviour]\nmax_volume = "loud"', "max_volume must be a whole number"),
+    ('[behaviour]\nstep = 2.5', "step must be a whole number"),
+    ('[behaviour]\ninvert = "yes"', "invert must be true or false"),
+    ('[buttons.200]\naction = "next"', "0-127"),
+    ('[device]\nmatch = 3', "match must be text"),
+    ('[device]\nmatch = " "', "match is empty"),
     ("not toml [", "config.toml"),
+    ("device = 1", "[device] must be a table"),
+    ('buttons = "all"', "[buttons] must be a table"),
 ])
 def test_errors_are_explained(tmp_path, text, message):
     with pytest.raises(config.ConfigError, match=message.replace("[", r"\[").replace("(", r"\(")):

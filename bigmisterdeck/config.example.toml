@@ -42,9 +42,13 @@ apps = "firefox|chrom|brave|vivaldi|opera"
 # ---- Botões -----------------------------------------------------------------
 # action: play_pause | next | previous | stop | mute | mute_microphone |
 #         volume_up | volume_down | command | none
-# OBS:    obs_scene (scene = "nome da cena") | obs_mute (source = "fonte") |
-#         obs_record | obs_record_pause | obs_stream | obs_virtual_camera |
-#         obs_replay_save   (obs_stream entra ao vivo com um toque)
+# OBS:    obs_scene (scene = "nome da cena") | obs_scene_up | obs_scene_down |
+#         obs_studio_transition | obs_mute (source = "fonte") |
+#         obs_source_visibility (source = "fonte", na cena no ar) |
+#         obs_stream | obs_stream_start | obs_stream_stop |
+#         obs_record | obs_record_start | obs_record_stop | obs_record_pause |
+#         obs_virtual_camera | obs_replay_buffer | obs_replay_save
+#         (obs_stream e obs_stream_start entram ao vivo com um toque)
 # command: run = ["programa", "argumento", ...]  (sem shell)
 
 [buttons.1]
