@@ -4,7 +4,7 @@
 pkgbase=big-misterdeck
 pkgname=(big-misterdeck big-misterdeck-gui)
 # Must match bigmisterdeck/__init__.py: check() refuses a package that disagrees.
-pkgver=0.4.0
+pkgver=0.4.1
 pkgrel=1
 pkgdesc="MisteRdeck (Pro Micro MIDI stream deck) as volume knobs, media buttons and OBS Studio controls"
 arch=('any')
