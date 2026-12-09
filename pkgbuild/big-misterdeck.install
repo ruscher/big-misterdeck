@@ -3,6 +3,8 @@ post_install() {
 ==> Big MisteRdeck: start it for your user (no root):
       systemctl --user enable --now big-misterdeck
     Then: big-misterdeck --check
+    A copy installed with install.sh (in ~/.local) runs instead of this package
+    for its user: remove it with uninstall.sh from the source folder.
 EOF
 }
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-misterdeck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 12:05-0300\n"
+"POT-Creation-Date: 2026-12-09 07:45-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -577,11 +577,11 @@ msgid "Saved. The service already uses it."
 msgstr ""
 
 #: bigmisterdeck/gui/window.py
-msgid "Saved. It applies when the service starts."
+msgid "Saved."
 msgstr ""
 
 #: bigmisterdeck/gui/window.py
-msgid "Saved."
+msgid "Saved. It applies when the service starts."
 msgstr ""
 
 #: bigmisterdeck/gui/window.py
@@ -602,6 +602,16 @@ msgstr ""
 
 #: bigmisterdeck/gui/window.py
 msgid "The service is stopped: the deck does nothing now"
+msgstr ""
+
+#: bigmisterdeck/gui/window.py
+msgid "The service stopped: the configuration file has an error"
+msgstr ""
+
+#: bigmisterdeck/gui/window.py
+msgid ""
+"The service is an older Big MisteRdeck and refuses this configuration. "
+"Remove it with uninstall.sh"
 msgstr ""
 
 #: bigmisterdeck/gui/window.py
@@ -731,6 +741,12 @@ msgstr ""
 msgid ""
 "A background service does the work, so the deck keeps working with the "
 "window closed."
+msgstr ""
+
+#: data/io.github.ruscher.bigmisterdeck.metainfo.xml.in
+msgid ""
+"When the service refuses a configuration the window accepts, because an "
+"older copy runs in its place, the window says so and how to remove it."
 msgstr ""
 
 #: data/io.github.ruscher.bigmisterdeck.metainfo.xml.in

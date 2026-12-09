@@ -132,7 +132,7 @@ def main(argv=None):
         cfg = config.load(args.config)
     except config.ConfigError as error:
         print(f"configuration error:\n{error}", file=sys.stderr)
-        return 2
+        return config.EXIT_REFUSED
     stop = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
     if args.check:

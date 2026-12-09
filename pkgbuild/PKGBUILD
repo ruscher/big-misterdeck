@@ -4,7 +4,7 @@
 pkgbase=big-misterdeck
 pkgname=(big-misterdeck big-misterdeck-gui)
 # Must match bigmisterdeck/__init__.py: check() refuses a package that disagrees.
-pkgver=0.4.0
+pkgver=0.4.1
 pkgrel=1
 pkgdesc="MisteRdeck (Pro Micro MIDI stream deck) as volume knobs, media buttons and OBS Studio controls"
 arch=('any')
@@ -20,7 +20,7 @@ depends=(
 	'systemd'
 )
 makedepends=('git' 'gettext')
-checkdepends=('python-pytest' 'python-tomlkit' 'appstream' 'desktop-file-utils')
+checkdepends=('python-pytest' 'python-tomlkit' 'python-gobject' 'appstream' 'desktop-file-utils')
 optdepends=(
 	'playerctl: media buttons (play/pause, previous, next, stop)'
 	'obs-studio: knobs on OBS source volumes, buttons for scenes, recording, streaming (OBS 28+, WebSocket server on)'

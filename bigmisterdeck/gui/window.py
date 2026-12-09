@@ -46,7 +46,7 @@ N_ = catalog.N_
 SERVICE_WORDS = {
     "active": N_("service running"), "reloading": N_("service running"), "activating": N_("service starting"),
     "deactivating": N_("service stopping"), "inactive": N_("service stopped"), "failed": N_("service stopped"),
-    "missing": N_("service not installed"),
+    "refused": N_("service stopped"), "missing": N_("service not installed"),
 }
 
 
@@ -169,6 +169,8 @@ class Window(Adw.ApplicationWindow):
                      Gio.FileMonitorEvent.DELETED, Gio.FileMonitorEvent.MOVED_IN,
                      Gio.FileMonitorEvent.RENAMED) and self.file.changed_outside():
             self._load()
+            if self.service == "refused" and not self.error:
+                self.services.restart()      # once per edit: this version may be one it accepts
 
     def save(self, section, number, entry):
         try:
@@ -186,7 +188,8 @@ class Window(Adw.ApplicationWindow):
         self._apply(self.editor.saved)
 
     def _apply(self, report):
-        if self.service in ("active", "reloading", "activating"):
+        running = self.service in ("active", "reloading", "activating")
+        if running or self.service == "refused":
             report("content-loading-symbolic", _("Saved. Restarting the service…"))
             # held so a save flushed as the window closes still reaches systemd before the app quits
             app = self.get_application()
@@ -197,9 +200,12 @@ class Window(Adw.ApplicationWindow):
                 if error:
                     report("dialog-warning-symbolic", _("Saved, but the service did not restart: {why}").format(
                         why=error))
-                else:
+                elif running:
                     report("object-select-symbolic", _("Saved. The service already uses it."))
-            self.services.apply(done)
+                else:
+                    report("object-select-symbolic", _("Saved."))     # whether it accepts the file shows next
+            # a service that refused the previous file starts again with this one
+            (self.services.apply if running else self.services.restart)(done)
         elif self.service in ("inactive", "failed"):
             report("dialog-warning-symbolic", _("Saved. It applies when the service starts."))
         else:
@@ -274,8 +280,19 @@ class Window(Adw.ApplicationWindow):
         self.lookup_action("preferences").set_enabled(not self.error)
         self.alert.set_visible(self.port is None)
         self.deck.set_opacity(0.55 if self.port is None else 1.0)
-        if self.service in ("inactive", "failed"):
+        # a refusal that predates the file's last change says nothing about this version of it
+        refused = self.service == "refused" and (self.error or self.services.refused_this(self.file.file))
+        if self.service in ("inactive", "failed", "refused") and not refused:
             self.banner.set_title(_("The service is stopped: the deck does nothing now"))
+            self.banner.set_button_label(_("Start"))
+            self.banner.set_revealed(True)
+        elif refused and self.error:
+            self.banner.set_title(_("The service stopped: the configuration file has an error"))
+            self.banner.set_button_label(None)
+            self.banner.set_revealed(True)
+        elif refused:
+            self.banner.set_title(_("The service is an older Big MisteRdeck and refuses this configuration. "
+                                    "Remove it with uninstall.sh"))
             self.banner.set_button_label(_("Start"))
             self.banner.set_revealed(True)
         elif self.service == "missing":

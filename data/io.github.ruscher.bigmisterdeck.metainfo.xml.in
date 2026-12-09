@@ -36,6 +36,11 @@
   <content_rating type="oars-1.1"/>
   <translation type="gettext">big-misterdeck</translation>
   <releases>
+    <release version="0.4.1" date="2026-12-09">
+      <description>
+        <p>When the service refuses a configuration the window accepts, because an older copy runs in its place, the window says so and how to remove it.</p>
+      </description>
+    </release>
     <release version="0.4.0" date="2026-12-07">
       <description>
         <p>A configuration window shows the deck, lights up each control you touch and chooses what it does, with OBS scenes and sources picked from the open OBS.</p>

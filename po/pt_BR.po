@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-misterdeck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:38-0300\n"
+"POT-Creation-Date: 2026-12-09 07:45-0300\n"
 "PO-Revision-Date: 2026-12-07 00:48-0300\n"
 "Last-Translator: Big MisteRdeck\n"
 "Language-Team: none\n"
@@ -587,12 +587,12 @@ msgid "Saved. The service already uses it."
 msgstr "Salvo. O serviço já está usando."
 
 #: bigmisterdeck/gui/window.py
-msgid "Saved. It applies when the service starts."
-msgstr "Salvo. Vale quando o serviço iniciar."
-
-#: bigmisterdeck/gui/window.py
 msgid "Saved."
 msgstr "Salvo."
+
+#: bigmisterdeck/gui/window.py
+msgid "Saved. It applies when the service starts."
+msgstr "Salvo. Vale quando o serviço iniciar."
 
 #: bigmisterdeck/gui/window.py
 msgid "Configuration error"
@@ -613,6 +613,18 @@ msgstr "Deck conectado"
 #: bigmisterdeck/gui/window.py
 msgid "The service is stopped: the deck does nothing now"
 msgstr "O serviço está parado: o deck não faz nada agora"
+
+#: bigmisterdeck/gui/window.py
+msgid "The service stopped: the configuration file has an error"
+msgstr "O serviço parou: o arquivo de configuração tem um erro"
+
+#: bigmisterdeck/gui/window.py
+msgid ""
+"The service is an older Big MisteRdeck and refuses this configuration. "
+"Remove it with uninstall.sh"
+msgstr ""
+"O serviço é um Big MisteRdeck mais antigo e recusa esta configuração. "
+"Remova-o com o uninstall.sh"
 
 #: bigmisterdeck/gui/window.py
 msgid "The service is not installed for this user: the deck does nothing now"
@@ -757,6 +769,14 @@ msgid ""
 msgstr ""
 "Um serviço em segundo plano faz o trabalho, então o deck continua "
 "funcionando com a janela fechada."
+
+#: data/io.github.ruscher.bigmisterdeck.metainfo.xml.in
+msgid ""
+"When the service refuses a configuration the window accepts, because an "
+"older copy runs in its place, the window says so and how to remove it."
+msgstr ""
+"Quando o serviço recusa uma configuração que a janela aceita, porque uma "
+"cópia mais antiga roda no lugar dele, a janela diz isso e como removê-la."
 
 #: data/io.github.ruscher.bigmisterdeck.metainfo.xml.in
 msgid ""

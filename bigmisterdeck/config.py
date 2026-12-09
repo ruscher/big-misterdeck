@@ -50,6 +50,11 @@ class ConfigError(ValueError):
     pass
 
 
+# The service exits with this on a ConfigError. It matches RestartPreventExitStatus in the unit; the window
+# reads it to tell a refused configuration from a crash.
+EXIT_REFUSED = 2
+
+
 def path():
     base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
     return os.path.join(base, "big-misterdeck", "config.toml")
