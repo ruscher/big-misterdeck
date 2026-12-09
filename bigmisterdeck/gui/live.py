@@ -14,7 +14,7 @@ import threading
 
 from gi.repository import Gio, GLib
 
-from .. import midi
+from .. import config, midi
 from .catalog import _
 
 log = logging.getLogger("big-misterdeck")
@@ -121,7 +121,8 @@ class DeckWatcher:
 
 
 class ServiceWatcher:
-    """Calls ``on_state(state)`` with systemd's ActiveState, "missing" (no unit) or "unknown" (no systemd)."""
+    """Calls ``on_state(state)`` with systemd's ActiveState, "refused" (failed: the configuration was refused),
+    "missing" (no unit) or "unknown" (no systemd)."""
 
     def __init__(self, on_state):
         self.on_state = on_state
@@ -166,8 +167,27 @@ class ServiceWatcher:
         active = self.unit.get_cached_property("ActiveState")
         if load is not None and load.unpack() == "not-found":
             self._set("missing")
-        elif active is not None:
+        elif active is None:
+            return
+        elif active.unpack() != "failed":
             self._set(active.unpack())
+        elif self.state not in ("failed", "refused"):
+            # why it stopped is on the Service interface, final by the time the unit reads "failed"
+            self.unit.get_connection().call(
+                "org.freedesktop.systemd1", self.unit.get_object_path(), "org.freedesktop.DBus.Properties",
+                "GetAll", GLib.Variant("(s)", ("org.freedesktop.systemd1.Service",)),
+                GLib.VariantType("(a{sv})"), Gio.DBusCallFlags.NONE, -1, None, self._failure_read)
+
+    def _failure_read(self, connection, result):
+        try:
+            (service,) = connection.call_finish(result).unpack()
+        except GLib.Error as error:
+            log.warning("systemd service: %s", error.message)
+            service = {}
+        refused = service.get("Result") == "exit-code" and service.get("ExecMainStatus") == config.EXIT_REFUSED
+        active = self.unit.get_cached_property("ActiveState")
+        if active is not None and active.unpack() == "failed":     # not started again meanwhile
+            self._set("refused" if refused else "failed")
 
     def _set(self, state):
         if state != self.state:

@@ -18,6 +18,10 @@ if [ ${#missing[@]} -gt 0 ]; then
 fi
 python3 -c 'import tomllib' 2>/dev/null || { echo "Precisa do Python 3.11 ou mais novo." >&2; exit 1; }
 command -v playerctl >/dev/null || echo "Aviso: sem playerctl os botões de mídia não fazem nada."
+if [ -e /usr/bin/big-misterdeck ]; then
+    echo "Aviso: o pacote big-misterdeck também está instalado. Esta cópia em ~/.local roda no lugar dele" \
+        "para o seu usuário e não muda quando o pacote é atualizado; ./uninstall.sh volta ao pacote."
+fi
 
 share="${XDG_DATA_HOME:-$HOME/.local/share}/big-misterdeck"
 bin="$HOME/.local/bin"

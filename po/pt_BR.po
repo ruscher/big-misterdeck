@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-misterdeck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:38-0300\n"
+"POT-Creation-Date: 2026-12-09 07:34-0300\n"
 "PO-Revision-Date: 2026-12-07 00:48-0300\n"
 "Last-Translator: Big MisteRdeck\n"
 "Language-Team: none\n"
@@ -613,6 +613,20 @@ msgstr "Deck conectado"
 #: bigmisterdeck/gui/window.py
 msgid "The service is stopped: the deck does nothing now"
 msgstr "O serviço está parado: o deck não faz nada agora"
+
+#: bigmisterdeck/gui/window.py
+msgid "The service stopped: the configuration file has an error"
+msgstr "O serviço parou: o arquivo de configuração tem um erro"
+
+#: bigmisterdeck/gui/window.py
+msgid ""
+"The service refuses a configuration this window accepts: it is probably an "
+"older Big MisteRdeck. Update it, or remove the copy from install.sh with "
+"uninstall.sh"
+msgstr ""
+"O serviço recusa uma configuração que esta janela aceita: provavelmente é um "
+"Big MisteRdeck mais antigo. Atualize-o ou remova a cópia do install.sh com o "
+"uninstall.sh"
 
 #: bigmisterdeck/gui/window.py
 msgid "The service is not installed for this user: the deck does nothing now"

@@ -46,7 +46,7 @@ N_ = catalog.N_
 SERVICE_WORDS = {
     "active": N_("service running"), "reloading": N_("service running"), "activating": N_("service starting"),
     "deactivating": N_("service stopping"), "inactive": N_("service stopped"), "failed": N_("service stopped"),
-    "missing": N_("service not installed"),
+    "refused": N_("service stopped"), "missing": N_("service not installed"),
 }
 
 
@@ -169,6 +169,8 @@ class Window(Adw.ApplicationWindow):
                      Gio.FileMonitorEvent.DELETED, Gio.FileMonitorEvent.MOVED_IN,
                      Gio.FileMonitorEvent.RENAMED) and self.file.changed_outside():
             self._load()
+            if not self.error and self.service == "refused":
+                self.services.restart()      # it refused the file before this edit: let it read this one
 
     def save(self, section, number, entry):
         try:
@@ -200,7 +202,7 @@ class Window(Adw.ApplicationWindow):
                 else:
                     report("object-select-symbolic", _("Saved. The service already uses it."))
             self.services.apply(done)
-        elif self.service in ("inactive", "failed"):
+        elif self.service in ("inactive", "failed", "refused"):
             report("dialog-warning-symbolic", _("Saved. It applies when the service starts."))
         else:
             report("object-select-symbolic", _("Saved."))
@@ -276,6 +278,16 @@ class Window(Adw.ApplicationWindow):
         self.deck.set_opacity(0.55 if self.port is None else 1.0)
         if self.service in ("inactive", "failed"):
             self.banner.set_title(_("The service is stopped: the deck does nothing now"))
+            self.banner.set_button_label(_("Start"))
+            self.banner.set_revealed(True)
+        elif self.service == "refused" and self.error:
+            self.banner.set_title(_("The service stopped: the configuration file has an error"))
+            self.banner.set_button_label(None)
+            self.banner.set_revealed(True)
+        elif self.service == "refused":
+            self.banner.set_title(_("The service refuses a configuration this window accepts: it is probably an "
+                                    "older Big MisteRdeck. Update it, or remove the copy from install.sh with "
+                                    "uninstall.sh"))
             self.banner.set_button_label(_("Start"))
             self.banner.set_revealed(True)
         elif self.service == "missing":

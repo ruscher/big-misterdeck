@@ -18,6 +18,10 @@ big-misterdeck --listen                    # what each control sends
 big-misterdeck --write-config              # commented ~/.config/big-misterdeck/config.toml
 ```
 
+A copy installed with `install.sh` runs instead of the package for its user and
+stays at its own version: `./uninstall.sh` (the configuration stays) goes back to
+the package.
+
 **Big MisteRdeck** in the application menu (`big-misterdeck-gui`) chooses what each
 knob and button does: it lights up each control you touch, saves to the same
 configuration file keeping your comments, and restarts the service to apply it. OBS

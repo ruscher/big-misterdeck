@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1] — 2026-12-09
+
+- Quando o serviço recusa uma configuração que a janela aceita (uma cópia mais
+  antiga do `install.sh` em `~/.local` rodando no lugar do pacote), a janela diz
+  isso e como resolver, em vez de só "serviço parado". O `install.sh` e o pacote
+  avisam quando os dois estão instalados.
+
 ## [0.4.0] — 2026-12-07
 
 - Janela de configuração **Big MisteRdeck** (`big-misterdeck-gui`, GTK 4 e

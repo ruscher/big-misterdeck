@@ -53,7 +53,8 @@ Para atualizar o pacote, rode `git pull` e `makepkg -si` de novo em `pkgbuild/`.
 Para remover: `sudo pacman -R big-misterdeck-gui big-misterdeck` (os dois pacotes),
 `sudo pacman -R big-misterdeck` (só o serviço instalado) ou `./uninstall.sh` (a
 configuração fica; `--purge` apaga tudo). Se os dois estiverem instalados, vale a
-cópia do `install.sh`, em `~/.local`.
+cópia do `install.sh`, em `~/.local`, e ela não muda quando o pacote é atualizado:
+para voltar ao pacote, rode `./uninstall.sh`.
 
 ## Usar
 
@@ -182,6 +183,10 @@ Para algo que essas ações não cobrem, um botão `command` pode rodar o
 - **`--check` diz "deck not found"**: confira `lsusb`. Se o deck não aparece, troque
   o cabo (muitos cabos USB-C só carregam) e ligue direto numa porta do computador,
   sem hub.
+- **O deck parou de responder e a janela diz que o serviço recusa a configuração**:
+  uma cópia mais antiga do `install.sh`, em `~/.local`, roda no lugar do pacote e
+  não conhece as ações novas. Rode `./uninstall.sh` (a configuração fica) e depois
+  `systemctl --user enable --now big-misterdeck`.
 - **Os potenciômetros vão ao contrário**: `invert = true` em `[behaviour]`.
 - **O volume vai além de 100%**: `max_volume` em `[behaviour]` (padrão 100).
 - **O potenciômetro do OBS não faz nada**: `journalctl --user -u big-misterdeck`

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-misterdeck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 12:05-0300\n"
+"POT-Creation-Date: 2026-12-09 07:34-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -602,6 +602,17 @@ msgstr ""
 
 #: bigmisterdeck/gui/window.py
 msgid "The service is stopped: the deck does nothing now"
+msgstr ""
+
+#: bigmisterdeck/gui/window.py
+msgid "The service stopped: the configuration file has an error"
+msgstr ""
+
+#: bigmisterdeck/gui/window.py
+msgid ""
+"The service refuses a configuration this window accepts: it is probably an "
+"older Big MisteRdeck. Update it, or remove the copy from install.sh with "
+"uninstall.sh"
 msgstr ""
 
 #: bigmisterdeck/gui/window.py
