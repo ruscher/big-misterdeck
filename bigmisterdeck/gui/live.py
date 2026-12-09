@@ -9,6 +9,7 @@ for the port again. The service is watched over systemd's session D-Bus API.
 
 import json
 import logging
+import os
 import re
 import threading
 
@@ -191,6 +192,14 @@ class ServiceWatcher:
             if refused:
                 self.refused_at = service.get("ExecMainExitTimestamp", 0) / 1e6     # CLOCK_REALTIME, microseconds
             self._set("refused" if refused else "failed")
+
+    def refused_this(self, path):
+        """Whether the service refused ``path`` as it is now: the refusal came after its last change."""
+        try:
+            changed = os.stat(path).st_mtime
+        except FileNotFoundError:
+            return False                 # removed since: the service would run the defaults
+        return 0 < self.refused_at and changed <= self.refused_at
 
     def _set(self, state):
         if state != self.state:

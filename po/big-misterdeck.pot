@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-misterdeck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 07:42-0300\n"
+"POT-Creation-Date: 2026-12-09 07:45-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -577,11 +577,11 @@ msgid "Saved. The service already uses it."
 msgstr ""
 
 #: bigmisterdeck/gui/window.py
-msgid "Saved. It applies when the service starts."
+msgid "Saved."
 msgstr ""
 
 #: bigmisterdeck/gui/window.py
-msgid "Saved."
+msgid "Saved. It applies when the service starts."
 msgstr ""
 
 #: bigmisterdeck/gui/window.py
@@ -610,8 +610,8 @@ msgstr ""
 
 #: bigmisterdeck/gui/window.py
 msgid ""
-"The service refuses this configuration: an older Big MisteRdeck runs in its "
-"place. Remove it with uninstall.sh"
+"The service is an older Big MisteRdeck and refuses this configuration. "
+"Remove it with uninstall.sh"
 msgstr ""
 
 #: bigmisterdeck/gui/window.py

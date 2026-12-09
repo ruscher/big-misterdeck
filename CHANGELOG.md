@@ -4,8 +4,8 @@
 
 - Quando o serviço recusa uma configuração que a janela aceita (uma cópia mais
   antiga do `install.sh` em `~/.local` rodando no lugar do pacote), a janela diz
-  isso e como resolver, em vez de só "serviço parado". Se o arquivo mudou depois
-  da recusa, a janela reinicia o serviço para ele ler o arquivo novo. O `install.sh`
+  isso e como resolver, em vez de só "serviço parado". Salvar pela janela, ou
+  editar o arquivo com ela aberta, reinicia o serviço para ele ler o arquivo novo. O `install.sh`
   e o pacote avisam quando os dois estão instalados.
 - Com o pacote instalado, o `./uninstall.sh` deixa ligado o serviço do pacote se o
   da cópia removida estava ligado.

@@ -1,3 +1,5 @@
+import os
+
 import pytest
 
 gi = pytest.importorskip("gi")
@@ -76,7 +78,6 @@ def test_restarted_before_reason_arrives():
 
 @pytest.mark.parametrize("state, asks", [("active", 1), ("failed", 0), ("refused", 0)])
 def test_reason_asked_once_per_failure(state, asks):
-    """Guards: regression: a PropertiesChanged burst while failed must not repeat the bus call."""
     watch, _ = watcher("failed", state=state)
     watch._read()
     assert len(watch.unit.connection.calls) == asks
@@ -88,3 +89,20 @@ def test_unit_state_passed_on(load, active, expected):
     watch, states = watcher(active, state="unknown", load=load)
     watch._read()
     assert states == [expected] and watch.unit.connection.calls == []
+
+
+@pytest.mark.parametrize("refused_at, mtime, expected", [
+    (1000.0, 900.0, True),       # refused after the last change: this version
+    (1000.0, 1000.0, True),
+    (1000.0, 1100.0, False),     # changed after the refusal: not read yet
+    (0.0, 900.0, False),         # no refusal time known
+    (1000.0, None, False),       # file removed since
+])
+def test_refusal_of_current_file(tmp_path, refused_at, mtime, expected):
+    path = tmp_path / "config.toml"
+    if mtime is not None:
+        path.write_text("", encoding="utf-8")
+        os.utime(path, (mtime, mtime))
+    watch, _ = watcher("failed", state="refused")
+    watch.refused_at = refused_at
+    assert watch.refused_this(path) is expected

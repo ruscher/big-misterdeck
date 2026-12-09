@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-misterdeck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 07:42-0300\n"
+"POT-Creation-Date: 2026-12-09 07:45-0300\n"
 "PO-Revision-Date: 2026-12-07 00:48-0300\n"
 "Last-Translator: Big MisteRdeck\n"
 "Language-Team: none\n"
@@ -587,12 +587,12 @@ msgid "Saved. The service already uses it."
 msgstr "Salvo. O serviço já está usando."
 
 #: bigmisterdeck/gui/window.py
-msgid "Saved. It applies when the service starts."
-msgstr "Salvo. Vale quando o serviço iniciar."
-
-#: bigmisterdeck/gui/window.py
 msgid "Saved."
 msgstr "Salvo."
+
+#: bigmisterdeck/gui/window.py
+msgid "Saved. It applies when the service starts."
+msgstr "Salvo. Vale quando o serviço iniciar."
 
 #: bigmisterdeck/gui/window.py
 msgid "Configuration error"
@@ -620,11 +620,11 @@ msgstr "O serviço parou: o arquivo de configuração tem um erro"
 
 #: bigmisterdeck/gui/window.py
 msgid ""
-"The service refuses this configuration: an older Big MisteRdeck runs in its "
-"place. Remove it with uninstall.sh"
+"The service is an older Big MisteRdeck and refuses this configuration. "
+"Remove it with uninstall.sh"
 msgstr ""
-"O serviço recusa esta configuração: um Big MisteRdeck mais antigo roda no "
-"lugar dele. Remova-o com o uninstall.sh"
+"O serviço é um Big MisteRdeck mais antigo e recusa esta configuração. "
+"Remova-o com o uninstall.sh"
 
 #: bigmisterdeck/gui/window.py
 msgid "The service is not installed for this user: the deck does nothing now"

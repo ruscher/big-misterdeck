@@ -12,12 +12,16 @@ rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/big-misterdeck.service" "$
     "$data/icons/hicolor/scalable/apps/io.github.ruscher.bigmisterdeck.svg"
 rm -rf "$data/big-misterdeck"
 command -v systemctl >/dev/null && systemctl --user daemon-reload 2>/dev/null || true
-# With the package installed, its own service takes over where this copy's was on.
-if $enabled && [ -e /usr/lib/systemd/user/big-misterdeck.service ]; then
-    systemctl --user enable --now big-misterdeck.service
-    echo "O serviço do pacote big-misterdeck segue ligado."
-fi
 if [ "${1:-}" = "--purge" ]; then
     rm -rf "${XDG_CONFIG_HOME:-$HOME/.config}/big-misterdeck"
 fi
-echo "Big MisteRdeck removido."
+echo "Big MisteRdeck removido do seu usuário."
+# With the package installed, its own service takes over where this copy's was on.
+if $enabled && [ -e /usr/lib/systemd/user/big-misterdeck.service ]; then
+    if systemctl --user enable --now big-misterdeck.service; then
+        echo "O serviço do pacote big-misterdeck segue ligado."
+    else
+        echo "Ligue o serviço do pacote com: systemctl --user enable --now big-misterdeck" >&2
+        exit 1
+    fi
+fi

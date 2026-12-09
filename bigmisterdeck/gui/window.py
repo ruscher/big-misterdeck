@@ -1,7 +1,6 @@
 """The main window: the deck, its editor, and the state of the deck and the service."""
 
 import logging
-import os
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
@@ -170,7 +169,8 @@ class Window(Adw.ApplicationWindow):
                      Gio.FileMonitorEvent.DELETED, Gio.FileMonitorEvent.MOVED_IN,
                      Gio.FileMonitorEvent.RENAMED) and self.file.changed_outside():
             self._load()
-            self._retry_refused()
+            if self.service == "refused" and not self.error:
+                self.services.restart()      # once per edit: this version may be one it accepts
 
     def save(self, section, number, entry):
         try:
@@ -200,8 +200,10 @@ class Window(Adw.ApplicationWindow):
                 if error:
                     report("dialog-warning-symbolic", _("Saved, but the service did not restart: {why}").format(
                         why=error))
-                else:
+                elif running:
                     report("object-select-symbolic", _("Saved. The service already uses it."))
+                else:
+                    report("object-select-symbolic", _("Saved."))     # whether it accepts the file shows next
             # a service that refused the previous file starts again with this one
             (self.services.apply if running else self.services.restart)(done)
         elif self.service in ("inactive", "failed"):
@@ -267,18 +269,6 @@ class Window(Adw.ApplicationWindow):
     def _service_state(self, state):
         self.service = state
         self._show_state()
-        self._retry_refused()
-
-    def _retry_refused(self):
-        """Restart a service that refused the file before its last change: it has not read this one."""
-        if self.service != "refused" or self.error:
-            return
-        try:
-            changed = os.stat(self.file.file).st_mtime
-        except FileNotFoundError:
-            changed = float("inf")           # removed since: the defaults apply now
-        if self.services.refused_at and changed > self.services.refused_at:
-            self.services.restart()
 
     def _show_state(self):
         if self.error:
@@ -290,17 +280,19 @@ class Window(Adw.ApplicationWindow):
         self.lookup_action("preferences").set_enabled(not self.error)
         self.alert.set_visible(self.port is None)
         self.deck.set_opacity(0.55 if self.port is None else 1.0)
-        if self.service in ("inactive", "failed"):
+        # a refusal that predates the file's last change says nothing about this version of it
+        refused = self.service == "refused" and (self.error or self.services.refused_this(self.file.file))
+        if self.service in ("inactive", "failed", "refused") and not refused:
             self.banner.set_title(_("The service is stopped: the deck does nothing now"))
             self.banner.set_button_label(_("Start"))
             self.banner.set_revealed(True)
-        elif self.service == "refused" and self.error:
+        elif refused and self.error:
             self.banner.set_title(_("The service stopped: the configuration file has an error"))
             self.banner.set_button_label(None)
             self.banner.set_revealed(True)
-        elif self.service == "refused":
-            self.banner.set_title(_("The service refuses this configuration: an older Big MisteRdeck runs in its "
-                                    "place. Remove it with uninstall.sh"))
+        elif refused:
+            self.banner.set_title(_("The service is an older Big MisteRdeck and refuses this configuration. "
+                                    "Remove it with uninstall.sh"))
             self.banner.set_button_label(_("Start"))
             self.banner.set_revealed(True)
         elif self.service == "missing":
