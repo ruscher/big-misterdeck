@@ -185,8 +185,8 @@ Para algo que essas ações não cobrem, um botão `command` pode rodar o
   sem hub.
 - **O deck parou de responder e a janela diz que o serviço recusa a configuração**:
   uma cópia mais antiga do `install.sh`, em `~/.local`, roda no lugar do pacote e
-  não conhece as ações novas. Rode `./uninstall.sh` (a configuração fica) e depois
-  `systemctl --user enable --now big-misterdeck`.
+  não conhece as ações novas. Rode `./uninstall.sh`: a configuração fica e o serviço
+  do pacote assume.
 - **Os potenciômetros vão ao contrário**: `invert = true` em `[behaviour]`.
 - **O volume vai além de 100%**: `max_volume` em `[behaviour]` (padrão 100).
 - **O potenciômetro do OBS não faz nada**: `journalctl --user -u big-misterdeck`

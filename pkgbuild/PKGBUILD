@@ -20,7 +20,7 @@ depends=(
 	'systemd'
 )
 makedepends=('git' 'gettext')
-checkdepends=('python-pytest' 'python-tomlkit' 'appstream' 'desktop-file-utils')
+checkdepends=('python-pytest' 'python-tomlkit' 'python-gobject' 'appstream' 'desktop-file-utils')
 optdepends=(
 	'playerctl: media buttons (play/pause, previous, next, stop)'
 	'obs-studio: knobs on OBS source volumes, buttons for scenes, recording, streaming (OBS 28+, WebSocket server on)'

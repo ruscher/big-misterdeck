@@ -1,6 +1,7 @@
 """The main window: the deck, its editor, and the state of the deck and the service."""
 
 import logging
+import os
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
@@ -169,8 +170,7 @@ class Window(Adw.ApplicationWindow):
                      Gio.FileMonitorEvent.DELETED, Gio.FileMonitorEvent.MOVED_IN,
                      Gio.FileMonitorEvent.RENAMED) and self.file.changed_outside():
             self._load()
-            if not self.error and self.service == "refused":
-                self.services.restart()      # it refused the file before this edit: let it read this one
+            self._retry_refused()
 
     def save(self, section, number, entry):
         try:
@@ -188,7 +188,8 @@ class Window(Adw.ApplicationWindow):
         self._apply(self.editor.saved)
 
     def _apply(self, report):
-        if self.service in ("active", "reloading", "activating"):
+        running = self.service in ("active", "reloading", "activating")
+        if running or self.service == "refused":
             report("content-loading-symbolic", _("Saved. Restarting the service…"))
             # held so a save flushed as the window closes still reaches systemd before the app quits
             app = self.get_application()
@@ -201,8 +202,9 @@ class Window(Adw.ApplicationWindow):
                         why=error))
                 else:
                     report("object-select-symbolic", _("Saved. The service already uses it."))
-            self.services.apply(done)
-        elif self.service in ("inactive", "failed", "refused"):
+            # a service that refused the previous file starts again with this one
+            (self.services.apply if running else self.services.restart)(done)
+        elif self.service in ("inactive", "failed"):
             report("dialog-warning-symbolic", _("Saved. It applies when the service starts."))
         else:
             report("object-select-symbolic", _("Saved."))
@@ -265,6 +267,18 @@ class Window(Adw.ApplicationWindow):
     def _service_state(self, state):
         self.service = state
         self._show_state()
+        self._retry_refused()
+
+    def _retry_refused(self):
+        """Restart a service that refused the file before its last change: it has not read this one."""
+        if self.service != "refused" or self.error:
+            return
+        try:
+            changed = os.stat(self.file.file).st_mtime
+        except FileNotFoundError:
+            changed = float("inf")           # removed since: the defaults apply now
+        if self.services.refused_at and changed > self.services.refused_at:
+            self.services.restart()
 
     def _show_state(self):
         if self.error:
@@ -285,9 +299,8 @@ class Window(Adw.ApplicationWindow):
             self.banner.set_button_label(None)
             self.banner.set_revealed(True)
         elif self.service == "refused":
-            self.banner.set_title(_("The service refuses a configuration this window accepts: it is probably an "
-                                    "older Big MisteRdeck. Update it, or remove the copy from install.sh with "
-                                    "uninstall.sh"))
+            self.banner.set_title(_("The service refuses this configuration: an older Big MisteRdeck runs in its "
+                                    "place. Remove it with uninstall.sh"))
             self.banner.set_button_label(_("Start"))
             self.banner.set_revealed(True)
         elif self.service == "missing":

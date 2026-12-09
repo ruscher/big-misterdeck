@@ -50,7 +50,8 @@ class ConfigError(ValueError):
     pass
 
 
-# The service exits with this on a ConfigError: the unit's RestartPreventExitStatus, and how the window tells it.
+# The service exits with this on a ConfigError. It matches RestartPreventExitStatus in the unit; the window
+# reads it to tell a refused configuration from a crash.
 EXIT_REFUSED = 2
 
 

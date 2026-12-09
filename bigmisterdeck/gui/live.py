@@ -127,6 +127,7 @@ class ServiceWatcher:
     def __init__(self, on_state):
         self.on_state = on_state
         self.state = "unknown"
+        self.refused_at = 0.0            # when the service last exited refusing its configuration, epoch seconds
         self.manager = None
         self.unit = None
         Gio.DBusProxy.new_for_bus(Gio.BusType.SESSION, Gio.DBusProxyFlags.DO_NOT_LOAD_PROPERTIES, None,
@@ -187,6 +188,8 @@ class ServiceWatcher:
         refused = service.get("Result") == "exit-code" and service.get("ExecMainStatus") == config.EXIT_REFUSED
         active = self.unit.get_cached_property("ActiveState")
         if active is not None and active.unpack() == "failed":     # not started again meanwhile
+            if refused:
+                self.refused_at = service.get("ExecMainExitTimestamp", 0) / 1e6     # CLOCK_REALTIME, microseconds
             self._set("refused" if refused else "failed")
 
     def _set(self, state):
